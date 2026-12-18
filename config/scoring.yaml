@@ -73,4 +73,11 @@ confidence_evidence_denominator: 10
 # ── Misc ────────────────────────────────────────────────────────────────
 scoring:
   batch_size: 16                # HF pipeline batch size
-  model_version: "finbert-esg-9cat@v1|prosus-finbert@v1|lex@2026-09"
+  model_version: "finbert-esg-9cat@v1|prosus-finbert@v1|lex@2026-09|gates@v2"
+
+# Entity and duplicate gates; included in the reproducibility hash.
+nlp:
+  entity_similarity: 0.90
+  entity_min_chars: 6
+  duplicate_similarity: 0.95
+  duplicate_min_tokens: 8

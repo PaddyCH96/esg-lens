@@ -1,0 +1,751 @@
+{
+  "verified_at_utc": "2026-12-18",
+  "config_hash": "6de4b3a45505949b310a4d9194120f707152acd7a6e5687a32a7703ab66420aa",
+  "offline_suite": {
+    "passed": 131,
+    "warnings": 2,
+    "live_network": "forbidden by autouse socket guard"
+  },
+  "model_readiness": "real CPU inference and offline restart passed",
+  "initial_seconds": 9.1,
+  "repeat_seconds": 3.0,
+  "counts_before_repeat": {
+    "raw_documents": 3367,
+    "esg_signals": 3504
+  },
+  "counts_after_repeat": {
+    "raw_documents": 3367,
+    "esg_signals": 3504
+  },
+  "cohort_requested": 50,
+  "cohort_completed": 50,
+  "cohort_job_statuses": [
+    "done",
+    "done"
+  ],
+  "scored": 39,
+  "insufficient_data": 11,
+  "sensitivity": {
+    "cases": 58,
+    "min_spearman": 0.9953441295546559,
+    "max_score_change": 3.7129085011869734
+  },
+  "performance": {
+    "documents": 50,
+    "elapsed_seconds": 3.4562585079997916,
+    "target_seconds": 10,
+    "passed": true,
+    "included": 12,
+    "config_hash": "6de4b3a45505949b310a4d9194120f707152acd7a6e5687a32a7703ab66420aa",
+    "note": "Real collected headlines, warmed CPU models; no network or DB writes in timing."
+  },
+  "benchmark": {
+    "complete": false,
+    "paired_count": 0,
+    "required_pairs": 50,
+    "correlation": null,
+    "reason": "No attributable comparable external ratings imported. Yahoo hosts excluded by published policy."
+  },
+  "companies": {
+    "AAPL": {
+      "status": "ok",
+      "score": 38.14765760727994,
+      "confidence": 0.2607553490265119,
+      "sources": {
+        "google_rss": 74
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-20T07:00:00+00:00",
+          "latest": "2026-12-17T20:43:58+00:00"
+        }
+      }
+    },
+    "XOM": {
+      "status": "insufficient_data",
+      "score": null,
+      "confidence": 0.1384561502509667,
+      "sources": {
+        "google_rss": 63
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-21T07:00:00+00:00",
+          "latest": "2026-12-17T08:03:14+00:00"
+        }
+      }
+    },
+    "MSFT": {
+      "status": "ok",
+      "score": 44.014769783326,
+      "confidence": 0.5581035639936532,
+      "sources": {
+        "google_rss": 69
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-20T07:00:00+00:00",
+          "latest": "2026-12-17T14:01:35+00:00"
+        }
+      }
+    },
+    "GOOGL": {
+      "status": "ok",
+      "score": 44.18656113276651,
+      "confidence": 0.5131159753385166,
+      "sources": {
+        "google_rss": 38
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-19T07:00:00+00:00",
+          "latest": "2026-12-17T06:13:49+00:00"
+        }
+      }
+    },
+    "AMZN": {
+      "status": "ok",
+      "score": 29.23252604575709,
+      "confidence": 0.3086887104961149,
+      "sources": {
+        "google_rss": 70
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-20T07:00:00+00:00",
+          "latest": "2026-12-17T22:14:01+00:00"
+        }
+      }
+    },
+    "META": {
+      "status": "ok",
+      "score": 32.9214578089136,
+      "confidence": 1.0,
+      "sources": {
+        "google_rss": 100
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-10-06T07:00:00+00:00",
+          "latest": "2026-12-17T13:30:00+00:00"
+        }
+      }
+    },
+    "NVDA": {
+      "status": "ok",
+      "score": 42.264938298440754,
+      "confidence": 0.8960761733445693,
+      "sources": {
+        "google_rss": 67
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-28T07:00:00+00:00",
+          "latest": "2026-12-17T07:35:22+00:00"
+        }
+      }
+    },
+    "JPM": {
+      "status": "ok",
+      "score": 34.85016878846151,
+      "confidence": 0.29519330436012453,
+      "sources": {
+        "google_rss": 71
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-20T07:00:00+00:00",
+          "latest": "2026-12-17T22:02:00+00:00"
+        }
+      }
+    },
+    "BAC": {
+      "status": "ok",
+      "score": 44.932485956894254,
+      "confidence": 0.919996128257832,
+      "sources": {
+        "google_rss": 40
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-22T07:00:00+00:00",
+          "latest": "2026-12-17T11:01:59+00:00"
+        }
+      }
+    },
+    "WMT": {
+      "status": "ok",
+      "score": 47.27715833721084,
+      "confidence": 0.30300227129261104,
+      "sources": {
+        "google_rss": 71
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-28T07:00:00+00:00",
+          "latest": "2026-12-17T12:30:00+00:00"
+        }
+      }
+    },
+    "COST": {
+      "status": "ok",
+      "score": 25.006264860765445,
+      "confidence": 1.0,
+      "sources": {
+        "google_rss": 100
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-22T07:00:00+00:00",
+          "latest": "2026-12-17T16:16:38+00:00"
+        }
+      }
+    },
+    "KO": {
+      "status": "ok",
+      "score": 33.97657457747944,
+      "confidence": 0.44591895644795293,
+      "sources": {
+        "google_rss": 58
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-20T07:00:00+00:00",
+          "latest": "2026-12-17T00:55:00+00:00"
+        }
+      }
+    },
+    "PG": {
+      "status": "ok",
+      "score": 21.880603868023822,
+      "confidence": 0.8834781478530365,
+      "sources": {
+        "google_rss": 75
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-19T07:00:00+00:00",
+          "latest": "2026-12-16T18:02:59+00:00"
+        }
+      }
+    },
+    "JNJ": {
+      "status": "ok",
+      "score": 65.36612955536572,
+      "confidence": 0.2750291607060549,
+      "sources": {
+        "google_rss": 61
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-20T07:00:00+00:00",
+          "latest": "2026-12-15T15:54:11+00:00"
+        }
+      }
+    },
+    "UNH": {
+      "status": "ok",
+      "score": 32.74755301058941,
+      "confidence": 0.6867649621677925,
+      "sources": {
+        "google_rss": 67
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-22T07:00:00+00:00",
+          "latest": "2026-12-17T17:09:30+00:00"
+        }
+      }
+    },
+    "CVX": {
+      "status": "ok",
+      "score": 47.9878804680702,
+      "confidence": 0.3064548966366324,
+      "sources": {
+        "google_rss": 60
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-20T07:00:00+00:00",
+          "latest": "2026-12-17T19:22:57+00:00"
+        }
+      }
+    },
+    "COP": {
+      "status": "ok",
+      "score": 25.94448878065975,
+      "confidence": 1.0,
+      "sources": {
+        "google_rss": 100
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-10-22T07:00:00+00:00",
+          "latest": "2026-12-17T20:04:24+00:00"
+        }
+      }
+    },
+    "PEP": {
+      "status": "ok",
+      "score": 26.844528526005572,
+      "confidence": 0.4220145822856043,
+      "sources": {
+        "google_rss": 64
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-21T07:00:00+00:00",
+          "latest": "2026-12-14T22:31:56+00:00"
+        }
+      }
+    },
+    "HD": {
+      "status": "ok",
+      "score": 37.454266940149765,
+      "confidence": 1.0,
+      "sources": {
+        "google_rss": 67
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-19T07:00:00+00:00",
+          "latest": "2026-12-17T09:34:38+00:00"
+        }
+      }
+    },
+    "MCD": {
+      "status": "ok",
+      "score": 25.55354674346329,
+      "confidence": 0.8999999999999999,
+      "sources": {
+        "google_rss": 100
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-23T07:00:00+00:00",
+          "latest": "2026-12-12T12:15:00+00:00"
+        }
+      }
+    },
+    "DIS": {
+      "status": "ok",
+      "score": 47.981690137592196,
+      "confidence": 0.37142062762869965,
+      "sources": {
+        "google_rss": 65
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-22T07:00:00+00:00",
+          "latest": "2026-12-17T13:58:36+00:00"
+        }
+      }
+    },
+    "NFLX": {
+      "status": "insufficient_data",
+      "score": null,
+      "confidence": 0.0672117395084008,
+      "sources": {
+        "google_rss": 63
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-20T07:00:00+00:00",
+          "latest": "2026-12-16T13:53:06+00:00"
+        }
+      }
+    },
+    "ADBE": {
+      "status": "insufficient_data",
+      "score": null,
+      "confidence": 0.09166092667641709,
+      "sources": {
+        "google_rss": 59
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-10-05T07:00:00+00:00",
+          "latest": "2026-12-16T15:04:14+00:00"
+        }
+      }
+    },
+    "CRM": {
+      "status": "ok",
+      "score": 47.652020102777506,
+      "confidence": 0.43042615076593616,
+      "sources": {
+        "google_rss": 68
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-19T07:00:00+00:00",
+          "latest": "2026-12-16T17:30:49+00:00"
+        }
+      }
+    },
+    "ORCL": {
+      "status": "insufficient_data",
+      "score": null,
+      "confidence": 0.11226986516784335,
+      "sources": {
+        "google_rss": 65
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-20T07:00:00+00:00",
+          "latest": "2026-12-17T17:30:26+00:00"
+        }
+      }
+    },
+    "INTC": {
+      "status": "ok",
+      "score": 45.26387984707327,
+      "confidence": 0.3095786981028618,
+      "sources": {
+        "google_rss": 42
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-22T07:00:00+00:00",
+          "latest": "2026-12-17T17:13:27+00:00"
+        }
+      }
+    },
+    "AMD": {
+      "status": "ok",
+      "score": 49.40733619749001,
+      "confidence": 0.6565882726413113,
+      "sources": {
+        "google_rss": 59
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-22T07:00:00+00:00",
+          "latest": "2026-12-10T11:44:00+00:00"
+        }
+      }
+    },
+    "QCOM": {
+      "status": "insufficient_data",
+      "score": null,
+      "confidence": 0.09628783948607494,
+      "sources": {
+        "google_rss": 54
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-21T07:00:00+00:00",
+          "latest": "2026-12-16T14:58:00+00:00"
+        }
+      }
+    },
+    "IBM": {
+      "status": "ok",
+      "score": 48.614838586162044,
+      "confidence": 0.8999999999999999,
+      "sources": {
+        "google_rss": 100
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-20T07:00:00+00:00",
+          "latest": "2026-12-17T07:34:11+00:00"
+        }
+      }
+    },
+    "CSCO": {
+      "status": "ok",
+      "score": 43.03332019544797,
+      "confidence": 0.4239692574388859,
+      "sources": {
+        "google_rss": 73
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-23T07:00:00+00:00",
+          "latest": "2026-12-17T22:33:22+00:00"
+        }
+      }
+    },
+    "CAT": {
+      "status": "ok",
+      "score": 38.394392103172564,
+      "confidence": 1.0,
+      "sources": {
+        "google_rss": 100
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-22T07:00:00+00:00",
+          "latest": "2026-12-17T17:55:14+00:00"
+        }
+      }
+    },
+    "DE": {
+      "status": "ok",
+      "score": 38.55644446207234,
+      "confidence": 0.6421407437044363,
+      "sources": {
+        "google_rss": 58
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-19T07:00:00+00:00",
+          "latest": "2026-12-17T19:00:59+00:00"
+        }
+      }
+    },
+    "BA": {
+      "status": "ok",
+      "score": 52.328499078109324,
+      "confidence": 0.7548755972875483,
+      "sources": {
+        "google_rss": 44
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-21T07:00:00+00:00",
+          "latest": "2026-12-16T23:07:00+00:00"
+        }
+      }
+    },
+    "GE": {
+      "status": "ok",
+      "score": 49.71857733092634,
+      "confidence": 0.8633927764065465,
+      "sources": {
+        "google_rss": 70
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-23T07:00:00+00:00",
+          "latest": "2026-12-17T20:39:00+00:00"
+        }
+      }
+    },
+    "UPS": {
+      "status": "ok",
+      "score": 30.02654827668429,
+      "confidence": 0.8999999999999999,
+      "sources": {
+        "google_rss": 67
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-21T07:00:00+00:00",
+          "latest": "2026-12-14T18:00:18+00:00"
+        }
+      }
+    },
+    "FDX": {
+      "status": "ok",
+      "score": 51.61057008754657,
+      "confidence": 0.25224068140273365,
+      "sources": {
+        "google_rss": 49
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-21T07:00:00+00:00",
+          "latest": "2026-12-17T20:37:00+00:00"
+        }
+      }
+    },
+    "NKE": {
+      "status": "ok",
+      "score": 41.21350443938428,
+      "confidence": 0.2755369233273902,
+      "sources": {
+        "google_rss": 73
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-21T07:00:00+00:00",
+          "latest": "2026-12-17T23:23:48+00:00"
+        }
+      }
+    },
+    "SBUX": {
+      "status": "insufficient_data",
+      "score": null,
+      "confidence": 0.04551209420919322,
+      "sources": {
+        "google_rss": 50
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-20T07:00:00+00:00",
+          "latest": "2026-12-17T13:12:05+00:00"
+        }
+      }
+    },
+    "TGT": {
+      "status": "ok",
+      "score": 43.61405469307511,
+      "confidence": 0.3781569077973794,
+      "sources": {
+        "google_rss": 56
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-22T07:00:00+00:00",
+          "latest": "2026-12-17T17:01:41+00:00"
+        }
+      }
+    },
+    "LOW": {
+      "status": "ok",
+      "score": 34.63450444277137,
+      "confidence": 0.8999999999999999,
+      "sources": {
+        "google_rss": 100
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-10-08T07:00:00+00:00",
+          "latest": "2026-12-17T22:00:14+00:00"
+        }
+      }
+    },
+    "PFE": {
+      "status": "insufficient_data",
+      "score": null,
+      "confidence": 0.09856673373344088,
+      "sources": {
+        "google_rss": 69
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-20T07:00:00+00:00",
+          "latest": "2026-12-16T14:25:27+00:00"
+        }
+      }
+    },
+    "MRK": {
+      "status": "insufficient_data",
+      "score": null,
+      "confidence": 0.07791162613786315,
+      "sources": {
+        "google_rss": 43
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-22T07:00:00+00:00",
+          "latest": "2026-12-17T16:56:00+00:00"
+        }
+      }
+    },
+    "ABBV": {
+      "status": "insufficient_data",
+      "score": null,
+      "confidence": 0.023548521738050856,
+      "sources": {
+        "google_rss": 45
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-28T07:00:00+00:00",
+          "latest": "2026-12-17T17:54:47+00:00"
+        }
+      }
+    },
+    "LLY": {
+      "status": "ok",
+      "score": 56.85179520131951,
+      "confidence": 0.23687220778984797,
+      "sources": {
+        "google_rss": 70
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-22T07:00:00+00:00",
+          "latest": "2026-12-17T11:08:00+00:00"
+        }
+      }
+    },
+    "AMGN": {
+      "status": "insufficient_data",
+      "score": null,
+      "confidence": 0.1301319171479282,
+      "sources": {
+        "google_rss": 54
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-22T07:00:00+00:00",
+          "latest": "2026-12-17T18:07:30+00:00"
+        }
+      }
+    },
+    "GILD": {
+      "status": "ok",
+      "score": 69.8390500035051,
+      "confidence": 0.21338911107936792,
+      "sources": {
+        "google_rss": 50
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-22T07:00:00+00:00",
+          "latest": "2026-12-17T00:14:29+00:00"
+        }
+      }
+    },
+    "GS": {
+      "status": "ok",
+      "score": 58.94884319862604,
+      "confidence": 0.41628030494695395,
+      "sources": {
+        "google_rss": 68
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-20T07:00:00+00:00",
+          "latest": "2026-12-17T11:00:00+00:00"
+        }
+      }
+    },
+    "MS": {
+      "status": "ok",
+      "score": 14.917385131362055,
+      "confidence": 0.8999999999999999,
+      "sources": {
+        "google_rss": 89
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-22T07:00:00+00:00",
+          "latest": "2026-12-17T18:06:38+00:00"
+        }
+      }
+    },
+    "C": {
+      "status": "ok",
+      "score": 49.39726649719397,
+      "confidence": 0.8999999999999999,
+      "sources": {
+        "google_rss": 100
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-21T07:00:00+00:00",
+          "latest": "2026-12-17T06:19:41+00:00"
+        }
+      }
+    },
+    "WFC": {
+      "status": "insufficient_data",
+      "score": null,
+      "confidence": 0.022031787318602947,
+      "sources": {
+        "google_rss": 49
+      },
+      "coverage": {
+        "google_rss": {
+          "earliest": "2026-09-25T07:00:00+00:00",
+          "latest": "2026-12-17T22:33:22+00:00"
+        }
+      }
+    }
+  }
+}

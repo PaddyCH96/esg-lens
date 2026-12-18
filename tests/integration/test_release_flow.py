@@ -157,3 +157,83 @@ def test_provider_health_reports_latest_attempt(database):
         rows=client.get('/api/v1/sources/health').json()['items']
         assert len(rows)==1
         assert rows[0]['status']=='cached'
+
+
+def test_openapi_contracts_and_domain_error(database):
+    from esg_lens.errors import NlpError
+    app = create_app(Models())
+    @app.get('/test-domain-error')
+    def error():
+        raise NlpError('private diagnostic must not leak')
+    with TestClient(app) as client:
+        schema = client.get('/openapi.json').json()
+        for path, operations in schema['paths'].items():
+            if not path.startswith('/api/v1') or path.endswith('/notes'):
+                continue
+            for operation in operations.values():
+                success = operation['responses'].get('200') or operation['responses'].get('202')
+                assert '$ref' in success['content']['application/json']['schema'], path
+        result = client.get('/test-domain-error')
+        assert result.status_code == 500
+        assert result.headers['content-type'] == 'application/problem+json'
+        assert 'private diagnostic' not in result.text
+
+
+def test_read_endpoints_never_collect_or_infer(database, monkeypatch):
+    with closing(get_connection()) as conn:
+        conn.execute("INSERT INTO companies(ticker,name,fetched_at) VALUES('AAPL','Apple','2026-01-01')")
+        conn.execute("""INSERT INTO esg_scores(ticker,status,confidence,methodology_version,config_hash,
+            window_start,window_end) VALUES('AAPL','insufficient_data',0,'test','test','2026-01-01','2026-12-01')""")
+        conn.commit()
+    def forbidden(*args, **kwargs):
+        pytest.fail('Read endpoint triggered collection or inference')
+    monkeypatch.setattr(runner, 'collect', forbidden)
+    monkeypatch.setattr(pipeline.SignalPipeline, 'persist', forbidden)
+    with TestClient(create_app(Models())) as client:
+        for suffix in ('score', 'history', 'documents'):
+            assert client.get('/api/v1/company/AAPL/' + suffix).status_code == 200
+
+
+def test_retention_keeps_score_history(database):
+    with closing(get_connection()) as conn:
+        job, _ = runner.enqueue(conn, ['AAPL'], False)
+        old = (runner.utcnow() - timedelta(days=31)).isoformat()
+        conn.execute("INSERT INTO companies(ticker,name,fetched_at) VALUES('AAPL','Apple',?)", (old,))
+        conn.execute("""INSERT INTO esg_scores(ticker,status,confidence,methodology_version,config_hash,
+            window_start,window_end,job_id) VALUES('AAPL','insufficient_data',0,'test','test',?,?,?)""",
+                     (old, old, job))
+        conn.execute("UPDATE jobs SET status='done',finished_at=? WHERE id=?", (old, job))
+        conn.commit()
+        runner.sweep(conn)
+        assert not conn.execute('SELECT 1 FROM jobs WHERE id=?', (job,)).fetchone()
+        assert not conn.execute('SELECT 1 FROM job_items WHERE job_id=?', (job,)).fetchone()
+        assert conn.execute("SELECT job_id FROM esg_scores WHERE ticker='AAPL'").fetchone()[0] is None
+
+
+@pytest.mark.parametrize('body', [
+    {'tickers': []}, {'tickers': ['AAPL'] * 26}, {'tickers': ['TOO_LONG_123']},
+    {'tickers': ['AAPL'], 'lookback_days': 29},
+    {'tickers': ['AAPL'], 'lookback_days': 731},
+    {'tickers': ['AAPL'], 'sources': ['unknown']},
+])
+def test_analysis_boundary_errors_are_problem_objects(database, body):
+    with TestClient(create_app(Models(), pipeline_factory=lambda *_: object())) as client:
+        result = client.post('/api/v1/portfolio/analyze', json=body)
+        assert result.status_code == 422
+        assert result.headers['content-type'] == 'application/problem+json'
+
+
+def test_api_conflict_unknown_job_and_malformed_json(database):
+    with TestClient(create_app(Models(), pipeline_factory=lambda *_: object())) as client:
+        for _ in range(100):
+            if client.get('/api/v1/healthz').status_code == 200: break
+            time.sleep(.01)
+        with closing(get_connection()) as conn:
+            runner.enqueue(conn, ['AAPL'], False)
+        result = client.post('/api/v1/portfolio/analyze', json={'tickers': ['AAPL']})
+        assert result.status_code == 409
+        assert result.headers['retry-after'] == '5'
+        assert result.json()['retry_after_seconds'] == 5
+        assert client.get('/api/v1/portfolio/unknown').status_code == 404
+        assert client.post('/api/v1/portfolio/analyze', content='{',
+                           headers={'content-type': 'application/json'}).status_code == 400

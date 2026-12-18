@@ -18,6 +18,7 @@ from esg_lens.config import get_scoring_config, settings
 from esg_lens.db.engine import get_connection
 from esg_lens.db.repositories import CompanyRepo, DocumentRepo
 from esg_lens.db.scoring import store_score
+from esg_lens.errors import CollectorError, DomainError, NlpError, ScoringError
 
 log = structlog.get_logger(__name__)
 COLLECTORS = {"gdelt": GdeltCollector, "edgar": EdgarCollector,
@@ -179,9 +180,8 @@ async def run_item(conn, pipeline, job_id, ticker, lookback, sources, force_refr
             "AND julianday(published_at) BETWEEN julianday(?) AND julianday(?) ORDER BY id",
             (ticker, *sources, start.isoformat(), end.isoformat()),
         ).fetchall()
-        documents = unique_documents(documents)
         if not documents and all(f"{source} failed" in warnings for source in sources):
-            raise RuntimeError("All requested sources failed")
+            raise CollectorError("All requested sources failed")
         aliases = [row[0] for row in conn.execute("SELECT alias FROM company_aliases WHERE ticker=?", (ticker,))]
         aliases.append(conn.execute("SELECT name FROM companies WHERE ticker=?", (ticker,)).fetchone()[0])
         stage(conn, job_id, ticker, "nlp")
@@ -190,13 +190,19 @@ async def run_item(conn, pipeline, job_id, ticker, lookback, sources, force_refr
             with closing(get_connection()) as worker_conn:
                 pipeline.persist(worker_conn, documents, aliases, end)
 
-        await asyncio.to_thread(process_signals)
+        try:
+            await asyncio.to_thread(process_signals)
+        except Exception as exc:
+            raise NlpError() from exc
         stage(conn, job_id, ticker, "scoring")
-        score_id = store_score(conn, ticker, documents, start, end, cfg, job_id, pipeline.sources)
+        try:
+            score_id = store_score(conn, ticker, documents, start, end, cfg, job_id, pipeline.sources)
+        except Exception as exc:
+            raise ScoringError() from exc
         status, error = "done", ", ".join(warnings) or None
-    except Exception:
+    except Exception as exc:
         log.exception("ticker_analysis_failed", ticker=ticker)
-        error = "Analysis failed. See server logs."
+        error = exc.detail if isinstance(exc, DomainError) else DomainError.detail
     with conn:
         conn.execute("UPDATE job_items SET status=?, error=?, score_id=?, n_documents=?, finished_at=? "
                      "WHERE job_id=? AND ticker=?",

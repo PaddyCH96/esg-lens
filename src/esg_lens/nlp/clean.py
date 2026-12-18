@@ -1,48 +1,43 @@
+"""Text normalization and conservative duplicate detection, without eager models."""
 import re
-import spacy
-import logging
-from typing import List
+from difflib import SequenceMatcher
 
-logger = logging.getLogger(__name__)
+
+def normalized(text):
+    return ' '.join(re.findall(r'\w+', text.casefold()))
+
+
+def clean_text(text):
+    text = re.sub(r'(?:Read more at|Follow us on|Copyright \d{4}|All rights reserved).*',
+                  '', text, flags=re.IGNORECASE)
+    return ' '.join(text.split())
+
+
+def near_duplicate(text, previous, threshold, min_tokens):
+    text = normalized(text)
+    if not text:
+        return False
+    return any(text == other or (
+        min(len(text.split()), len(other.split())) >= min_tokens
+        and SequenceMatcher(None, text, other, autojunk=False).ratio() >= threshold
+    ) for other in previous)
+
 
 class TextCleaner:
-    """
-    Standardizes text for NLP processing.
-    Handles boilerplate removal, sentence splitting, and normalization.
-    """
-    def __init__(self):
-        try:
-            self.nlp = spacy.load("en_core_web_sm")
-        except OSError:
-            logger.warning("spacy model en_core_web_sm not found. Please run 'python -m spacy download en_core_web_sm'")
-            self.nlp = None
+    """Compatibility facade using the same process-wide spaCy registry as inference."""
+    @property
+    def nlp(self):
+        from esg_lens.nlp.registry import model_registry
+        return model_registry.language
 
-    def clean_boilerplate(self, text: str) -> str:
-        """Removes common news/filing boilerplate."""
-        # Simple regex for common noise (e.g., "Read more at...", "Follow us on...")
-        patterns = [
-            r"Read more at.*",
-            r"Follow us on.*",
-            r"Copyright \d{4}.*",
-            r"All rights reserved.*"
-        ]
-        for pattern in patterns:
-            text = re.sub(pattern, "", text, flags=re.IGNORECASE)
-        return text.strip()
+    def clean_boilerplate(self, text):
+        return clean_text(text)
 
-    def split_into_sentences(self, text: str) -> List[str]:
-        """Splits document into sentences using spaCy's sentencizer."""
-        if not self.nlp:
-            # Fallback to simple split if spacy failed to load
-            return [s.strip() for s in text.split(". ") if s.strip()]
-        
-        doc = self.nlp(text)
-        return [sent.text.strip() for sent in doc.sents if len(sent.text.strip()) > 20]
+    def split_into_sentences(self, text):
+        return [sentence.text.strip() for sentence in self.nlp(text).sents if sentence.text.strip()]
 
-    def normalize(self, text: str) -> str:
-        """Standardizes whitespace and case."""
-        text = re.sub(r"\s+", " ", text)
-        return text.strip()
+    def normalize(self, text):
+        return ' '.join(text.split())
 
-# Singleton instance
+
 text_cleaner = TextCleaner()

@@ -1,160 +1,43 @@
 ---
 gsd_state_version: 1.0
 milestone: v1.0
-milestone_name: milestone
-status: execution
-stopped_at: Phase 1b tasks 01b-01..03 complete; 01b-04 blocked on GDELT IP cooldown
-last_updated: "2026-09-05T00:00:00.000Z"
-last_activity: 2026-09-05 — State reconciled with codebase; Phase 3 acceptance fixture written ahead of implementation
-progress:
-  total_phases: 6
-  completed_phases: 1
-  total_plans: 22
-  completed_plans: 8
-  percent: 36
+status: blocked
+last_updated: "2026-12-18"
 ---
 
 # Project State
 
-## Project Reference
+The original backend is implemented, with accepted dashboard/RSS/packaging extensions.
+The original v1 release is **not complete**: external benchmark correlation and
+live GDELT/SEC/Yahoo verification remain blocked.
 
-See: .planning/PROJECT.md (updated 2026-09-02)
+Source of truth: [54-requirement acceptance matrix](../docs/v1-acceptance.md).
+Historical September state is preserved in `archive/STATE-2026-09.md`.
 
-**Core value:** Every score is fully auditable and reproducible — the exact documents, weights and
-formula behind any number are visible, and the system says `insufficient_data` rather than inventing one.
-**Current focus:** Phase 1b — GDELT rework (blocks Phase 2)
+## Verified implementation
 
-## Current Position
+- Configuration, persistence, collectors, CPU NLP, pure scoring, API/jobs and evidence snapshots exist.
+- HF model downloads, real inference and offline readiness are verified.
+- Collector proxy routing is fixed; cache and refresh share the rate limiter.
+- NLP fuzzy entity gates and duplicate exclusions are configurable, versioned and auditable.
+- Typed failures, response schemas, read-only query services, retention/history and input checks have regression coverage.
+- Live Google News validation covers AAPL/XOM, deduplication and a fixed 50-company cohort.
+- Offline tests reject Internet sockets; browser checks use isolated artifacts.
 
-Phase: 1 of 5 (Collectors) — numbering follows docs/handoff_to_backend.md §1 (Phase 0–5)
-Plan: 3 of 3 executed in current phase
-Status: **Phase 1b in progress — 3 of 4 tasks complete (2026-09-07).**
+## Latest validation
 
-### Resume here
+- 131 offline tests passed; browser smoke checks passed.
+- Real CPU inference and offline restart return healthy model status.
+- Both live 25-company jobs completed: 39 companies scored, 11 had insufficient evidence.
+- The repeated AAPL/XOM analysis added no documents or signals.
+- Warmed processing of 50 headlines took 3.46 seconds.
+- External benchmark pairs: zero; the release gate remains open.
 
-`01b-01`, `01b-02`, `01b-03` are done, committed and pushed. **`01b-04` is the only thing left**
-and it is blocked on an external condition, not on work:
+## Remaining blockers
 
-> GDELT is rate-limiting this IP. As of 2026-09-07 a 25-character query at 11-second spacing still
-> returns 429. This was self-inflicted by burst probing during UAT. **Wait at least a day.**
-> When retrying, the plan's stop condition is binding: send ONE request; if it 429s, stop. Looping
-> is what caused this.
+1. Published network policy excludes GDELT, SEC and Yahoo hosts. A runtime grant request was rejected by the configuration boundary; edit the source environment's network settings before revalidation.
+2. SEC collection requires a real operator contact in settings. No contact is configured.
+3. External correlation requires 50 attributable paired ratings. No benchmark data is available here; the new benchmark command leaves the gate incomplete.
+4. Tools cannot publish the prepared snapshot. Run the reusable setup script in setup UI, save for future chats, and verify a new instance.
 
-Once GDELT serves this IP again, `01b-04` is: cold-start `backfill.py --tickers AAPL,XOM`, confirm
-`raw_documents` gets rows with `source='gdelt'`, re-run for dedup, then re-run all 7 Phase 1 UAT
-tests and the Phase 1 verification. See `.planning/phases/01b-gdelt-rework/01b-PLAN.md`.
-
-What changed in 01b-01..03: GDELT queries went from 913 characters (which the API refused) to
-159-230 using GDELT's own V2Themes; the test suite can now actually fail on this defect (verified
-by disabling the guard and watching it go red); and the rate limiter, `n_new` accounting and
-dead-source reporting are all honest now. Suite: 82 passed, 17 skipped, 22s.
-
-### Prior status
-
-**Phase 1 FAILED verification (2026-09-07).** UAT ran 7/7: 4 pass, 2 fail, 1 vacuous.
-GDELT collects zero documents — it rejects our queries outright and its rate limit is 5x slower
-than configured. Phase 1 requires a GDELT query-strategy redesign before Phase 2 can start.
-See `01-UAT.md` and `01-VERIFICATION.md`. **Phase 1b is planned** — see
-`.planning/phases/01b-gdelt-rework/01b-PLAN.md`. Tasks 01b-01..03 are offline and can start
-immediately; 01b-04 needs live GDELT access, which is currently withheld from this IP.
-Last activity: 2026-09-05 — planning state reconciled against the codebase (it had drifted to 0%
-while Phases 0 and 1 were already built and pushed), and the Phase 3 acceptance fixture was
-written ahead of any scoring code.
-
-Progress: [██░░░░░░░░] 28% (5/18 plans)
-
-### What actually exists on disk (verified 2026-09-05)
-
-- **Phase 0 — Scaffold: COMPLETE.** Commit `d8902dc`. `config.py` (168 LOC) with `ScoringConfig`
-  exposing `version`/`config_hash`, all three `config/*.yaml` populated, `db/schema.sql` (224 lines),
-  `db/engine.py`, `scripts/init_db.py`. No `.planning/phases/00-scaffold/` directory exists — Phase 0
-  was executed outside the GSD plan flow, so it has no PLAN/SUMMARY artifacts.
-- **Phase 1 — Collectors: EXECUTED, awaiting UAT.** Commits `34aed79`..`854236c`. `collectors/`
-  is 1,468 LOC: `http.py` (token bucket, tenacity 429/5xx, hishel 24h cache), `base.py`
-  (Collector ABC, `RawDocument`, `content_hash`), `gdelt.py`, `edgar.py` (CIK 7d cache, 10-K
-  Item 1/1A split), `yfinance_meta.py`, `newsapi.py` (flagged off). Plus `scripts/backfill.py`.
-- **Phase 2 — NLP: NOT STARTED.** `nlp/clean.py` (48) and `nlp/registry.py` (43) exist from the
-  pre-GSD boilerplate commit `778b961`, not from a Phase 2 plan. `classify.py`, `sentiment.py`,
-  `entity.py`, `controversy.py`, `pipeline.py` are all 0 bytes.
-- **Phases 3–5: NOT STARTED.** All files in `scoring/`, `api/`, `jobs/` are 0 bytes, except the
-  Phase 3 acceptance test at `tests/unit/test_scoring_fixture.py`, which is written and skipping
-  until `scoring/` exists.
-- **Test suite: 66 passing** (`python3 -m pytest -q`, ~11s), plus 5 skipping Phase 3 fixtures.
-
-## Performance Metrics
-
-**Velocity:**
-
-- Total plans completed: 0
-- Average duration: —
-- Total execution time: 0.0 hours
-
-**By Phase:**
-
-| Phase | Plans | Total | Avg/Plan |
-|-------|-------|-------|----------|
-| - | - | - | - |
-
-**Recent Trend:**
-
-- Last 5 plans: —
-- Trend: —
-
-*Updated after each plan completion*
-
-## Accumulated Context
-
-### Decisions
-
-Full candidate list in PROJECT.md Key Decisions (D-001..D-018). **Zero are LOCKED** — the ingest set
-contains no ADR-class documents. Most relevant to current and near work:
-
-- [Ingest]: D-015 Config over constants — every weight in versioned YAML, `config_hash` stamped on
-  every score row. Directly shapes Phase 0.
-
-- [Ingest]: D-011 SQLite + raw SQL + repositories, no ORM, no Postgres in v1.
-- [Ingest]: D-008 Two weights — `w_ev` gates sufficiency, `w` drives aggregation. Recommended for
-  promotion to a real ADR before Phase 3.
-
-- [Ingest]: D-009 `insufficient_data` is mandatory, never a fabricated 50. Also recommended for ADR.
-- [Ingest]: D-016 Backend only — no frontend in this repo.
-
-### Pending Todos
-
-- **Close Phase 1 UAT** — 6 of 7 tests pending in `01-collectors/01-UAT.md`. Phase 1 cannot be
-  marked verified until these pass. Tests 3 (never-raise), 4 (EDGAR User-Agent + rate limits) and
-  5 (yfinance sustainability isolation) guard the three highest-risk traps in the handoff doc.
-- Promote D-008 and D-009 to real ADRs (`/gsd:decide`) — recommended by INGEST-CONFLICTS.md I-001/I-012.
-  D-008 (the `w_ev`/`w` split) is now enforced by `tests/unit/test_scoring_fixture.py`, but a passing
-  test is not a locked decision — a later plan cannot be blocked against it until an ADR exists.
-- Reconcile `src/esg_lens/models.py` (0 bytes) with `architecture.md` §4, which specifies it as the
-  pydantic domain-model layer. Collectors use the `RawDocument` dataclass in `collectors/base.py`
-  instead. Either move it into `models.py` or delete the empty file and amend the doc.
-- Rewrite `db/repositories.py` (42 LOC, `**kwargs` dynamic SQL, only Company + Document repos)
-  with explicit columns before Phase 3 — it will not survive append-only score writes and
-  `score_contributions` ranking.
-
-### Blockers/Concerns
-
-- ~~W-010~~ **resolved before this file was generated.** The `scoring_methodology.md` §3 prose now
-  reads "scaled by 0.6 — a 40% damping", matching its formula. Two agents reported it outstanding from
-  a pre-fix read; `grep -rn "damped by 0.4" docs/` returns zero hits. Phase 3 target stands at 20.7.
-
-- Free-model quota availability rotates monthly — run `opencode models` before starting each phase.
-
-## Deferred Items
-
-| Category | Item | Status | Deferred At |
-|----------|------|--------|-------------|
-| Frontend | Dashboard (separate repo) | Out of scope v1 | Ingest |
-| NLP | ClimateBERT greenwashing modifier | Post-v1 | Ingest |
-| Performance | ONNX Runtime inference | Post-v1 | Ingest |
-| API | `DELETE /portfolio/{job_id}` cancellation | Post-v1 | Ingest |
-| Collectors | yfinance news + RSS collectors | Post-v1 | Ingest |
-
-## Session Continuity
-
-Last session: 2026-09-03T13:20:05.242Z
-Stopped at: Phase 1 context gathered
-hand-authored PROJECT.md and ROADMAP.md are at /tmp/gsd-backup/.
-Resume file: .planning/phases/01-collectors/01-CONTEXT.md
+Continue independent fixes while blocked. Do not mark Phase 5 complete or claim external model validation from synthetic examples.

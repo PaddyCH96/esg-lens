@@ -65,6 +65,8 @@ class Settings(BaseSettings):
     # rate-limit tests construct TokenBucketTransport directly and are unaffected.
     RATE_LIMIT_ENABLED: bool = Field(default=True)
 
+    METADATA_TTL_DAYS: int = Field(default=7, ge=1)
+
     # Feature flags
     NEWSAPI_ENABLED: bool = Field(default=False)
 

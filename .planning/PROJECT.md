@@ -1,3 +1,5 @@
+> **Current status (2026-12-18):** Core implementation exists. The user approved preserving the later dashboard, RSS collectors and packaging while completing the original backend contracts. These supersede the corresponding original exclusions below. External-rating validation remains mandatory and blocked. See `docs/v1-acceptance.md`; unchecked historical build bullets below are not current implementation status.
+
 # ESG Lens — Portfolio Sustainability Analyzer
 
 ## What This Is

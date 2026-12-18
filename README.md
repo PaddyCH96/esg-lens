@@ -16,7 +16,9 @@ The recording exercises the running FastAPI application with live Google News RS
 CPU inference. It shows portfolio analysis, company scores, missing evidence, source documents,
 methodology, JSON export, and refresh recovery. Source availability and scores change over time.
 
-Latest verified release: **111 Python tests, browser checks, Docker build and container smoke test passed** on [main](https://github.com/PaddyCH96/esg-lens/actions/runs/42389099398).
+Current validation: **131 offline tests passed**, with real CPU inference, an offline model restart, browser smoke checks, and a completed 50-company live analysis. **Original v1 completion remains blocked** on external-rating validation and the remaining source checks. See the [acceptance matrix](docs/v1-acceptance.md) and [dated results](docs/validation/2026-12-18.json).
+
+The earlier published release passed 111 tests, browser checks, a Docker build and container smoke test in [this CI run](https://github.com/PaddyCH96/esg-lens/actions/runs/42389099398).
 
 ## Release features
 
@@ -162,7 +164,7 @@ and every misclassification. The 18 examples are authored synthetic, AI-labelled
 they are **not independently human-reviewed ground truth**, and cannot establish real-world
 scoring accuracy. Human annotation and a representative held-out corpus remain required.
 
-Yahoo metadata is reused for 24 hours unless `force_refresh` is requested. A failed refresh is
+Yahoo metadata is reused for seven days unless `force_refresh` is requested. A failed refresh is
 reported even when old company metadata exists. Existing metadata remains available. The read-only
 `/api/v1/sources/health` endpoint exposes the latest recorded document-collector attempt per
 company/provider, including timestamps and errors; it is not a live uptime probe. Yahoo metadata attempts are included. SEC live validation still requires an operator's real contact.
@@ -190,3 +192,51 @@ On November 7, 2026, real CPU inference classified all 18 synthetic examples cor
 (accuracy 1.00, macro F1 1.00). These simple authored examples are a regression diagnostic,
 not a representative held-out human-labelled benchmark. See [full report](docs/label-evaluation.json)
 and [live run](https://github.com/PaddyCH96/esg-lens/actions/runs/42388505935).
+
+## Original v1 completion gates
+
+The [acceptance matrix](docs/v1-acceptance.md) tracks all 54 original requirements
+and distinguishes offline verification from live source validation. The dashboard,
+RSS collectors and packaging remain accepted extensions.
+
+Use [model preparation](docs/model-setup.md) to verify real CPU inference and an
+offline restart before serving. Collector requests honor inherited HTTP proxies,
+NO_PROXY and CA trust through both the cache and refresh paths. News duplicates
+remain stored with `included=false` and `exclusion_reason=duplicate`; conservative
+near-duplicate matching and fuzzy organization matching use versioned YAML gates.
+
+External benchmark correlation remains a mandatory completion gate. It requires
+50 paired scores from real, attributable ratings; missing ratings do not become
+zeros or synthetic substitutes. A ratings CSV must provide
+`ticker,score,provider,as_of,higher_is_better,source_url`. Run:
+
+```sh
+python -m scripts.benchmark --ratings /path/to/real-ratings.csv --output benchmark.json
+```
+
+Each report uses one provider and scale direction, retains observation dates and
+company confidence, and aligns lower-is-better ratings before computing Spearman
+correlation. Insufficient or constant samples return no valid correlation and a
+nonzero exit status. Benchmark input never modifies scoring data.
+
+### Completion validation — December 18, 2026 (UTC)
+
+The current working revision passed **131 offline tests**. Real Google News RSS
+analysis completed for a fixed 50-company cohort: **39 scored, 11 insufficient
+data**, with both 25-company jobs completing successfully. The AAPL/XOM initial
+run took **9.1 seconds**, and its cached repeat took **3.0 seconds** with unchanged
+document and signal counts. Apple scored **38.15 with confidence 0.261**; Exxon
+Mobil remained **null with confidence 0.138**. Missing scores are not zeros.
+
+Across 58 ±25% category/pillar-weight perturbations on the 39 scored companies,
+the lowest baseline rank correlation was **0.9953**, and the largest score
+movement was **3.71 points**. This is a weight-stability diagnostic, not evidence
+that composites are comparable across sectors. Warmed processing of 50 collected
+headlines took **3.46 seconds on CPU**, below the original 10-second target.
+
+There were **zero paired external ratings**; external correlation is **unavailable**
+and the mandatory benchmark gate remains blocked. Live GDELT/SEC/Yahoo validation
+is also blocked by this environment's published domain policy; SEC additionally
+needs a real operator contact. Browser smoke checks passed without overwriting
+the published recording. [Dated report](docs/validation/2026-12-18.json) includes
+company confidence, coverage, configuration hash, timings and missing data.

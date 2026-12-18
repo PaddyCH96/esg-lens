@@ -2,9 +2,24 @@
 
 from __future__ import annotations
 
-import json
 import sqlite3
 from typing import Any
+
+
+COMPANY_FIELDS = frozenset((
+    'cik', 'sector', 'industry', 'country', 'exchange', 'market_cap', 'currency',
+    'external_esg_score', 'external_esg_provider', 'metadata_json', 'fetched_at', 'updated_at',
+))
+DOCUMENT_FIELDS = frozenset((
+    'ticker', 'source', 'doc_type', 'external_id', 'url', 'domain', 'title', 'body',
+    'language', 'published_at', 'filing_type', 'filing_section', 'content_hash',
+    'collected_at', 'raw_json',
+))
+
+
+def validate_fields(fields, allowed):
+    if unknown := fields.keys() - allowed:
+        raise ValueError(f"Unknown repository fields: {sorted(unknown)}")
 
 
 class CompanyRepo:
@@ -12,6 +27,7 @@ class CompanyRepo:
         self.conn = conn
 
     def upsert(self, ticker: str, name: str, **fields: Any) -> None:
+        validate_fields(fields, COMPANY_FIELDS)
         fields.setdefault("fetched_at", "")
         cols = ["ticker", "name", *fields]
         vals = [ticker.upper(), name, *fields.values()]
@@ -32,6 +48,7 @@ class DocumentRepo:
         self.conn = conn
 
     def insert(self, **doc: Any) -> int | None:
+        validate_fields(doc, DOCUMENT_FIELDS)
         try:
             cols = list(doc.keys())
             placeholders = ",".join("?" for _ in cols)

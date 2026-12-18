@@ -95,12 +95,17 @@ def report(conn):
                 "max_score_change": max(abs(a - b) for a, b in zip(baseline, scores)),
             })
     benchmark = [row for row in rows if row["external_esg_score"] is not None]
+    providers = sorted({row["external_esg_provider"] or "unknown" for row in benchmark})
+    # Provider scales are incompatible; never pool them into one correlation.
+    comparable = benchmark if len(providers) == 1 and providers[0] != "unknown" else []
     return {
+        "benchmark_gate_complete": False,
+        "benchmark_note": "Provider metadata lacks rating dates/scale provenance; use scripts.benchmark for the release gate.",
         "sample_size": len(rows), "config_hash": newest_hash,
         "benchmark_sample_size": len(benchmark),
         "benchmark_providers": sorted({row["external_esg_provider"] or "unknown" for row in benchmark}),
-        "spearman": spearman([row["composite_score"] for row in benchmark],
-                             [row["external_esg_score"] for row in benchmark]),
+        "spearman": spearman([row["composite_score"] for row in comparable],
+                             [row["external_esg_score"] for row in comparable]),
         "sensitivity": changes,
     }
 

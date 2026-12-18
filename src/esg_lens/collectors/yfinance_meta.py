@@ -11,6 +11,7 @@ import structlog
 import yfinance as yf
 
 from esg_lens.db.repositories import CompanyRepo
+from esg_lens.config import settings
 
 log = structlog.get_logger(__name__)
 
@@ -109,7 +110,7 @@ class YFinanceMetadataProvider:
                 if fetched.tzinfo is None:
                     fetched = fetched.replace(tzinfo=timezone.utc)
                 age = (datetime.now(timezone.utc) - fetched).total_seconds()
-                if 0 <= age < 86400:
+                if 0 <= age < settings.METADATA_TTL_DAYS * 86400:
                     return {'info': json.loads(existing['metadata_json']), 'sustainability': None,
                             'external_esg_score': existing['external_esg_score'], 'cached': True}
             except (ValueError, TypeError):

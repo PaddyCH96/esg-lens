@@ -1,4 +1,25 @@
+> **Current status (2026-12-18):** Implementation has progressed beyond this original roadmap. See `docs/v1-acceptance.md` for requirement-level evidence. Phases 0, 2, 3 and 4 are implemented and verified offline; Phase 1 live GDELT/SEC/Yahoo checks and Phase 5 external benchmarking remain blocked. Dashboard/RSS/packaging extensions are preserved by user approval. The original plan below is retained for provenance; its old progress percentages are historical.
+
 # Roadmap: ESG Lens — Portfolio Sustainability Analyzer
+
+## Current completion status — December 18, 2026
+
+| Phase | Implementation and verification | Remaining gate |
+|---|---|---|
+| 0. Scaffold and persistence | Implemented; configuration/schema tests pass | None |
+| 1. Collectors | Implemented; proxy routing fixed, offline contracts pass, live Google RSS succeeds | Live GDELT/SEC/Yahoo checks need network grants; SEC needs operator contact |
+| 1b. GDELT rework | Query and rate-limit changes covered by fixtures | Live revalidation remains blocked |
+| 2. NLP | Real CPU models, configurable entity/duplicate gates and audit trail verified | None; 50 headlines processed in 3.46 seconds |
+| 3. Scoring | Original worked example and invariants pass; 58 sensitivity cases published | None |
+| 4. API and jobs | Response schemas, typed errors, read-only queries, recovery and history verified | None |
+| 5. Validation and publication | 131 offline tests and browser checks pass; 50 live companies analyzed, 39 scored / 11 insufficient | Zero paired external ratings; 50 genuine pairs still required |
+
+The prepared environment still needs snapshot publication through setup and a
+fresh-instance restoration check. Detailed evidence and reproduction commands are
+in [the acceptance matrix](../docs/v1-acceptance.md); measured results are in
+[the dated report](../docs/validation/2026-12-18.json).
+
+## Original roadmap (historical)
 
 ## Overview
 

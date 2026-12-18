@@ -5,6 +5,8 @@ import re
 from datetime import datetime, timezone
 
 from esg_lens.config import load_yaml
+from esg_lens.nlp.clean import clean_text, near_duplicate, normalized
+from esg_lens.nlp.entity import matches_organization
 from esg_lens.scoring.weights import evidence_weight, polarity, recency_weight, scoring_weight
 
 
@@ -84,9 +86,11 @@ class SignalPipeline:
             chunks.append(current)
         return chunks
 
-    def analyze(self, documents, aliases, now):
+    def analyze(self, documents, aliases, now, seen_news=None):
         results, chunks, owners = [], [], []
-        texts = [re.sub(r"\s+", " ", row["body"] or row["title"] or "").strip() for row in documents]
+        texts = [clean_text(row["body"] or row["title"] or "") for row in documents]
+        seen_news = [] if seen_news is None else seen_news
+        gates = self.cfg.nlp
         batch_size = self.cfg.scoring["batch_size"]
         for row, parsed in zip(documents, self.models.language.pipe(texts, batch_size=batch_size)):
             signal = {"document_id": row["id"], "ticker": row["ticker"],
@@ -101,13 +105,20 @@ class SignalPipeline:
             if published is None or (now - published).total_seconds() / 86400 > self.cfg.max_age_days:
                 signal["exclusion_reason"] = "too_old"
                 continue
+            if row["doc_type"] == "news":
+                if near_duplicate(texts[len(results) - 1], seen_news,
+                                  gates["duplicate_similarity"], gates["duplicate_min_tokens"]):
+                    signal["exclusion_reason"] = "duplicate"
+                    continue
+                seen_news.append(normalized(texts[len(results) - 1]))
             entities = [entity.text for entity in parsed.ents if entity.label_ == "ORG"]
             signal["entities_json"] = json.dumps(entities)
             title = row["title"] or ""
             # The collector resolves EDGAR documents through the issuer's CIK.
             # Generic filing titles need not repeat the company's name.
             if row["source"] != "edgar" and not any(
-                mentions(title, alias) or any(mentions(name, alias) for name in entities)
+                mentions(title, alias) or any(matches_organization(name, alias, gates["entity_similarity"],
+                                                        gates["entity_min_chars"]) for name in entities)
                 for alias in aliases
             ):
                 signal["exclusion_reason"] = "entity_mismatch"
@@ -168,9 +179,17 @@ class SignalPipeline:
             "SELECT 1 FROM esg_signals WHERE document_id = ? AND model_version = ?",
             (row["id"], version),
         ).fetchone()]
+        pending.sort(key=lambda row: (source_tier(row["domain"], self.sources),
+                                      row["source"] == "google_rss", row["id"]))
+        seen_news = [normalized(clean_text(row[0])) for row in conn.execute(
+            "SELECT coalesce(d.body,d.title,'') FROM raw_documents d JOIN esg_signals s "
+            "ON s.document_id=d.id WHERE d.ticker=? AND d.doc_type='news' "
+            "AND s.model_version=? AND s.included=1 ORDER BY d.id",
+            (documents[0]["ticker"], version),
+        )] if documents else []
         with conn:
             for offset in range(0, len(pending), self.cfg.scoring["batch_size"]):
-                for signal in self.analyze(pending[offset:offset + self.cfg.scoring["batch_size"]], aliases, now):
+                for signal in self.analyze(pending[offset:offset + self.cfg.scoring["batch_size"]], aliases, now, seen_news):
                     columns = ", ".join(signal)
                     values = ", ".join("?" for _ in signal)
                     conn.execute(

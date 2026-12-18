@@ -114,31 +114,33 @@ class TokenBucketTransport(httpx.AsyncBaseTransport):
         self.rates = rates
         self.enabled = enabled
         self._buckets: dict[str, dict[str, float]] = {}
+        self._locks: dict[str, asyncio.Lock] = {}
 
     async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
         if not self.enabled:
             return await self.transport.handle_async_request(request)
         host = request.url.host or ""
-        rate = _get_rate_for_host(host, self.rates)
-        # N4: capacity must be at least 1 whole token. Initialising to `rate` means that at
-        # 0.2/s the bucket starts with 0.2 tokens and EVERY request pays a ~4s pre-wait before
-        # its first call — the mechanical cause of the 10-minute stall observed during Phase 1
-        # UAT (gap G-3). Burst capacity of one request is correct: the limiter should throttle
-        # sustained rate, not punish the first call.
-        capacity = max(1.0, rate)
-        bucket = self._buckets.setdefault(host, {"tokens": capacity, "updated": time.monotonic()})
-        now = time.monotonic()
-        elapsed = now - bucket["updated"]
-        bucket["tokens"] = min(capacity, bucket["tokens"] + elapsed * rate)
-        bucket["updated"] = now
-        if bucket["tokens"] < 1:
-            wait = (1 - bucket["tokens"]) / rate
-            if wait > 0:
-                await asyncio.sleep(wait)
-            bucket["tokens"] = 0
-            bucket["updated"] = time.monotonic()
-        else:
-            bucket["tokens"] -= 1
+        async with self._locks.setdefault(host, asyncio.Lock()):
+            rate = _get_rate_for_host(host, self.rates)
+            # N4: capacity must be at least 1 whole token. Initialising to `rate` means that at
+            # 0.2/s the bucket starts with 0.2 tokens and EVERY request pays a ~4s pre-wait before
+            # its first call — the mechanical cause of the 10-minute stall observed during Phase 1
+            # UAT (gap G-3). Burst capacity of one request is correct: the limiter should throttle
+            # sustained rate, not punish the first call.
+            capacity = max(1.0, rate)
+            bucket = self._buckets.setdefault(host, {"tokens": capacity, "updated": time.monotonic()})
+            now = time.monotonic()
+            elapsed = now - bucket["updated"]
+            bucket["tokens"] = min(capacity, bucket["tokens"] + elapsed * rate)
+            bucket["updated"] = now
+            if bucket["tokens"] < 1:
+                wait = (1 - bucket["tokens"]) / rate
+                if wait > 0:
+                    await asyncio.sleep(wait)
+                bucket["tokens"] = 0
+                bucket["updated"] = time.monotonic()
+            else:
+                bucket["tokens"] -= 1
         return await self.transport.handle_async_request(request)
 
     async def aclose(self) -> None:
@@ -178,6 +180,24 @@ def _is_retryable(exc: BaseException) -> bool:
 # ---------------------------------------------------------------------------
 
 
+class EnvironmentTransport(httpx.AsyncBaseTransport):
+    """Keep HTTPX environment proxy/NO_PROXY/CA routing inside our wrappers.
+
+    Passing an explicit AsyncHTTPTransport to AsyncClient disables its automatic
+    proxy routing. A nested default client preserves that routing while keeping
+    every network request behind the shared token bucket and cache.
+    """
+
+    def __init__(self):
+        self.client = httpx.AsyncClient(trust_env=True)
+
+    async def handle_async_request(self, request):
+        return await self.client.send(request, stream=True)
+
+    async def aclose(self):
+        await self.client.aclose()
+
+
 class AsyncHttpClient:
     """Shared httpx client with token bucket, tenacity, and hishel forced caching."""
 
@@ -206,7 +226,7 @@ class AsyncHttpClient:
         self._policy = FilterPolicy(response_filters=[_Only200Filter()])
 
         # Transport chain: token bucket inside hishel cache (cache hit bypasses rate limit)
-        inner = transport or httpx.AsyncHTTPTransport()
+        inner = transport or EnvironmentTransport()
         self._token_transport = TokenBucketTransport(
             transport=inner, rates=self._rates, enabled=settings.RATE_LIMIT_ENABLED
         )
@@ -226,6 +246,7 @@ class AsyncHttpClient:
             transport=self._cache_transport,
             headers=headers,
             timeout=timeout,
+            trust_env=False,  # EnvironmentTransport routes proxies inside cache/rate limiting.
         )
         # Bypass client for force_refresh (rate-limited but not cached).
         # MUST reuse self._token_transport rather than constructing a second
@@ -237,6 +258,7 @@ class AsyncHttpClient:
             transport=self._token_transport,
             headers=headers,
             timeout=timeout,
+            trust_env=False,
         )
 
     async def _request_with_retry(self, client: httpx.AsyncClient, method: str, url: str, **kwargs: Any) -> httpx.Response:

@@ -50,3 +50,17 @@ def db_conn():
     # WAL files
     for suffix in ("-wal", "-shm"):
         (Path(str(db_path) + suffix)).unlink(missing_ok=True)
+
+
+@pytest.fixture(autouse=True)
+def prevent_live_network(monkeypatch):
+    """Fail closed if an offline test accidentally opens an Internet socket."""
+    import socket
+    original = socket.socket.connect
+
+    def connect(sock, address):
+        if sock.family in (socket.AF_INET, socket.AF_INET6):
+            raise AssertionError(f'Live network is forbidden in tests: {address}')
+        return original(sock, address)
+
+    monkeypatch.setattr(socket.socket, 'connect', connect)
