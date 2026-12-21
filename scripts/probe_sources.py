@@ -14,8 +14,8 @@ from esg_lens.jobs.runner import collect
 
 
 def result(row):
-    if row["status"] == "failed":
-        return "failed"
+    if row["status"] in {"failed", "partial"}:
+        return row["status"]
     if row["source"] == "yfinance":
         return "metadata_" + row["status"]
     return "documents" if row["n_fetched"] else "empty"
@@ -46,9 +46,17 @@ async def run_checks(folder, sources):
                 if sorted(r["source"] for r in rows) != sorted(selected):
                     raise RuntimeError("Missing or unexpected provider attempts")
                 for row in rows:
+                    detail = conn.execute(
+                        "SELECT error FROM collection_runs WHERE source=? AND ticker=? ORDER BY id DESC LIMIT 1",
+                        (row["source"], ticker),
+                    ).fetchone()[0] or ""
+                    category = next((key for key in (
+                        "429", "403", "401", "502", "503", "504", "budget", "rejected", "incomplete",
+                        "Metadata unavailable", "timed out"
+                    ) if key in detail), "other" if detail else None)
                     print("PROBE " + json.dumps(dict(row) | {
                         "ticker": ticker, "mode": mode, "outcome": result(row),
-                        "batch_seconds": elapsed,
+                        "batch_seconds": elapsed, "error_category": category,
                     }), flush=True)
         assert conn.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
         assert not conn.execute("PRAGMA foreign_key_check").fetchall()

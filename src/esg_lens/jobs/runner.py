@@ -3,6 +3,7 @@
 import asyncio
 import json
 import re
+import time
 import structlog
 from structlog.contextvars import bound_contextvars
 from contextlib import closing, suppress
@@ -82,6 +83,7 @@ def stage(conn, job_id, ticker, value):
 async def collect(conn, ticker, since, sources, job_id, force_refresh):
     errors = []
     if "yfinance" in sources:
+        started = time.monotonic()
         metadata = None
         try:
             metadata = await asyncio.wait_for(
@@ -94,9 +96,10 @@ async def collect(conn, ticker, since, sources, job_id, force_refresh):
             log.exception("metadata_collection_failed", ticker=ticker)
             errors.append("yfinance failed")
         with conn:
-            conn.execute("INSERT INTO collection_runs(ticker,source,job_id,status,n_fetched,error) VALUES(?,?,?,?,?,?)",
+            conn.execute("INSERT INTO collection_runs(ticker,source,job_id,status,n_fetched,error,duration_ms) VALUES(?,?,?,?,?,?,?)",
                          (ticker, "yfinance", job_id, "cached" if metadata and metadata.get("cached") else "ok" if metadata else "failed",
-                          0, None if metadata else "Metadata unavailable; existing values retained"))
+                          0, None if metadata else "Metadata unavailable; existing values retained",
+                          int((time.monotonic() - started) * 1000)))
     if not CompanyRepo(conn).get(ticker):
         CompanyRepo(conn).upsert(ticker, ticker, fetched_at=utcnow().isoformat())
     for source, factory in COLLECTORS.items():
@@ -110,6 +113,8 @@ async def collect(conn, ticker, since, sources, job_id, force_refresh):
         run = conn.execute("SELECT status FROM collection_runs WHERE id=?", (collector.last_run_id,)).fetchone()
         if not run or run["status"] == "failed":
             errors.append(f"{source} failed")
+        elif run["status"] == "partial":
+            errors.append(f"{source} partial")
     return errors
 
 

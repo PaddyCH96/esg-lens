@@ -95,3 +95,13 @@ def test_duplicate_headline_prefers_publisher_link():
     google = {"id": 1, "source": "google_rss", "title": "Exxon oil spill", "domain": "reuters.com"}
     gdelt = {**google, "id": 2, "source": "gdelt"}
     assert unique_documents([google, gdelt]) == unique_documents([gdelt, google]) == [gdelt]
+
+
+@pytest.mark.asyncio
+async def test_litigation_without_alias_does_not_claim_empty_live_feed(db_conn):
+    collector = SecLitigationCollector()
+    assert await collector.safe_fetch(db_conn, "XOM") == []
+    row = db_conn.execute("SELECT status,error FROM collection_runs WHERE id=?",
+                          (collector.last_run_id,)).fetchone()
+    assert row["status"] == "failed"
+    assert "issuer name" in row["error"]

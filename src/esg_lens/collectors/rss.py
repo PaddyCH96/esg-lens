@@ -83,7 +83,7 @@ class SecLitigationCollector(RSSCollector):
     async def fetch(self, ticker, since=None, *, job_id=None, force_refresh=False):
         aliases = [alias for alias in self.aliases(ticker) if len(alias) >= 4]
         if not aliases:
-            return []
+            raise ValueError("SEC litigation requires an issuer name or alias of at least four characters")
         pattern = re.compile(r"(?<!\w)(?:" + "|".join(map(re.escape, aliases)) + r")(?!\w)", re.I)
         response = await self.http.get(SEC, force_refresh=force_refresh)
         return [doc for item in read_items(response.content)

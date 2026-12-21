@@ -3,7 +3,7 @@
 Replaces the hand-rolled JSON file cache and per-host lock.
 
 - User-Agent read from settings.USER_AGENT (must contain @, validated by pydantic)
-- Per-host token bucket reading limits from config/sources.yaml (sec.gov 10/s, GDELT 1/s)
+- Per-host token bucket reading limits from config/sources.yaml (sec.gov 10/s, GDELT 0.2/s)
 - Tenacity retry only on 429 and 500,502,503,504 plus network errors
 - Hishel AsyncCacheTransport + AsyncSqliteStorage with FilterPolicy forcing 24h storage of 200s
 - force_refresh bypass via Cache-Control: no-cache header
@@ -35,8 +35,8 @@ _DEFAULT_RATES: dict[str, float] = {
     "sec.gov": 10,
     "www.sec.gov": 10,
     "data.sec.gov": 10,
-    "api.gdeltproject.org": 1,
-    "gdelt": 1,
+    "api.gdeltproject.org": 0.2,
+    "gdelt": 0.2,
 }
 
 

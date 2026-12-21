@@ -89,6 +89,7 @@ class Collector(abc.ABC):
         force_refresh: bool = False,
     ) -> list[RawDocument]:
         t0 = time.monotonic()
+        self.partial_reason = None
         self.conn = conn
         self.last_run_id: int | None = None
         try:
@@ -102,7 +103,8 @@ class Collector(abc.ABC):
             # read "12 new" on a re-run that inserted zero rows. The caller owns insertion, so it
             # reports the real count via update_run_new_count(). Left NULL until it does.
             self.last_run_id = self._write_run(
-                conn, ticker, job_id, "ok", len(docs), None, None, duration_ms, since, None
+                conn, ticker, job_id, "partial" if self.partial_reason else "ok",
+                len(docs), None, self.partial_reason, duration_ms, since, None
             )
             return docs
         except asyncio.TimeoutError:

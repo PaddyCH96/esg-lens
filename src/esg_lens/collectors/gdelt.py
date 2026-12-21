@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
+import httpx
 import structlog
 import yaml
 
@@ -311,11 +312,19 @@ class GdeltCollector(Collector):
                     pass
 
             # Sequential GET to GDELT DOC 2.1 mode=artlist&format=json with maxrecords 250
-            resp = await client.get(
-                GDELT_DOC_URL,
-                params=params,
-                force_refresh=force_refresh,
-            )
+            try:
+                resp = await client.get(
+                    GDELT_DOC_URL, params=params, force_refresh=force_refresh,
+                )
+            except httpx.HTTPError as exc:
+                # A later request can exhaust retries after earlier pillars succeeded.
+                if not docs:
+                    raise
+                rejected += 1
+                log.warning("gdelt_request_failed", ticker=ticker, reason=type(exc).__name__)
+                if isinstance(exc, httpx.HTTPStatusError) and exc.response.status_code == 429:
+                    break
+                continue
             # GDELT returns plain text for 429s and for some malformed-query 200s, so the
             # body is not always JSON. Guard the parse: a bad chunk must not discard the
             # documents an earlier chunk already returned, and must not fail the collector.
@@ -339,7 +348,10 @@ class GdeltCollector(Collector):
                 )
                 rejected += 1
                 continue
-            articles = data.get("articles") or []
+            if not isinstance(data, dict) or not isinstance(data.get("articles"), list):
+                rejected += 1
+                continue
+            articles = data["articles"]
             for art in articles:
                 title = art.get("title")
                 url = art.get("url")
@@ -390,5 +402,6 @@ class GdeltCollector(Collector):
                 f"for {ticker}; zero documents collected"
             )
         if rejected:
+            self.partial_reason = f"GDELT returned incomplete results ({rejected} rejected requests)"
             log.warning("gdelt_partial_collection", ticker=ticker, rejected=rejected, collected=len(docs))
         return docs
