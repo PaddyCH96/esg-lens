@@ -7,6 +7,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from time import monotonic
 
+from esg_lens.collectors.http import get_http_client
 from esg_lens.config import settings
 from esg_lens.db.engine import get_connection, init_db
 from esg_lens.jobs.runner import collect
@@ -21,9 +22,16 @@ def result(row):
 
 
 async def probe(folder, sources):
+    settings.CACHE_DIR = str(folder / 'cache')
+    try:
+        await run_checks(folder, sources)
+    finally:
+        await get_http_client().aclose()
+
+
+async def run_checks(folder, sources):
     since = (datetime.now(timezone.utc) - timedelta(days=90)).date().isoformat()
     db = init_db(folder / "probe.db")
-    settings.CACHE_DIR = str(folder / "cache")
     with closing(get_connection(db)) as conn:
         for mode, selected in [("single", [s]) for s in sources] + [("combined", sources)]:
             for ticker in ("AAPL", "XOM"):
