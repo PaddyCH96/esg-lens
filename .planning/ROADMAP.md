@@ -2,7 +2,7 @@
 
 **Approved 21 December 2026 · Active release v1.0 · Validation in progress**
 
-**Start here.** Reproduce the baseline on a clean Mac checkout, test the live collectors and expand the company sample. Start the search for external ratings immediately, alongside phases 1–3. The prototype works, but the last reported run had **0 of 50 required external rating pairs**.
+**Start here.** Finish the [Phase 1 environment checks](../docs/validation/2026-12-21.md), test the live collectors and expand the company sample. Start the search for external ratings immediately, alongside phases 1–3. The prototype works, but the last reported run had **0 of 50 required external rating pairs**.
 
 This checklist tracks the approved work. The [v1 acceptance matrix](../docs/v1-acceptance.md) tracks the original 54 requirements. Keep its IDs when reporting results. The phase numbers below apply to this plan only. Earlier phase numbers, percentages and scope exclusions are archived at the end.
 
@@ -18,8 +18,9 @@ Timing depends on provider access, data rights, human review and infrastructure.
 
 ### 1. Reproduce the engineering baseline
 
-- [ ] Start from a clean checkout on macOS. Audit dependencies, architecture, configuration, logging, error handling, database integrity and duplicate records. Run the full offline suite against the 131-test baseline.
-- [ ] Verify both FinBERT models on CPU, offline restart, Docker build and startup, browser checks and recovery. Document setup and recovery commands.
+- [x] Audit the macOS source baseline, dependencies, configuration, logging, error paths and database integrity. Reproduce the 131 offline tests and verify the legacy RSS migration fix with 133 passing tests.
+- [x] Verify real CPU inference and two offline API starts with the cached models. Document setup and recovery in [model setup](../docs/model-setup.md).
+- [ ] Repeat from a fresh Git clone with pinned NLP dependencies. Verify Docker build and startup, browser checks and recovery. Record versions, configuration hash and test results.
 - [ ] Publish the prepared environment snapshot through setup and verify restoration in a fresh instance. Record versions, configuration hash and test results.
 
 ### 2. Verify live collectors
@@ -113,7 +114,8 @@ Use focused development branches and descriptive commits. For each phase, run re
 | Date | Evidence or decision | Next action |
 |---|---|---|
 | 2026-12-18 | [Validation report](../docs/validation/2026-12-18.json) — 131 tests passed, 39/50 companies scored, 11 insufficient, 0 external pairs. | Reproduce and extend the baseline. |
-| 2026-12-21 | Three-release roadmap approved. | Start phase 1 and external dataset assessment in parallel. |
+| 2026-12-21 | Three-release roadmap approved. | Start phase 1 and external dataset assessment in parallel.
+| 2026-12-21 | [Mac audit and migration results](../docs/validation/2026-12-21.md) — 133 tests passed. | Verify the pinned NLP environment, container, browser and restored snapshot. |
 
 ## Historical record
 

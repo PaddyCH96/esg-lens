@@ -65,9 +65,8 @@ CREATE INDEX IF NOT EXISTS idx_aliases_alias ON company_aliases(alias);
 CREATE TABLE IF NOT EXISTS raw_documents (
     id             INTEGER PRIMARY KEY AUTOINCREMENT,
     ticker         TEXT NOT NULL REFERENCES companies(ticker) ON DELETE CASCADE,
-    -- Keep in sync with the API `sources` enum in api_design.md §1. Add 'rss' only
-    -- alongside an actual RSS collector; research_notes.md §2.4 lists it as unevaluated.
-    source         TEXT NOT NULL CHECK (source IN ('gdelt','edgar','yfinance','newsapi','google_rss','sec_litigation')),
+    -- Preserve historical rss provenance. Only named feeds are selectable in the API.
+    source         TEXT NOT NULL CHECK (source IN ('gdelt','edgar','yfinance','newsapi','rss','google_rss','sec_litigation')),
     doc_type       TEXT NOT NULL CHECK (doc_type IN ('news','filing_section','press_release')),
     external_id    TEXT,                               -- GDELT doc id / EDGAR accession no.
     url            TEXT,

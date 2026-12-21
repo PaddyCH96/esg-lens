@@ -62,22 +62,31 @@ async def test_sec_filters_unrelated_issuers(monkeypatch, db_conn):
     assert docs[0].domain == "sec.gov"
 
 
-def test_migration_preserves_signal_references(tmp_path):
+@pytest.mark.parametrize("legacy_source", ["gdelt", "rss", "google_rss"])
+def test_migration_preserves_signal_references(tmp_path, legacy_source):
     db_path = tmp_path / "old.db"
     schema = Path("src/esg_lens/db/schema.sql").read_text()
-    schema = schema.replace(",'google_rss','sec_litigation'", "")
+    if legacy_source != "rss":
+        schema = schema.replace(",'rss'", "").replace(
+            "-- Preserve historical rss", "-- Legacy comment mentions 'rss' without allowing it."
+        )
+    if legacy_source != "google_rss":
+        schema = schema.replace(",'google_rss','sec_litigation'", "")
     with closing(get_connection(db_path)) as conn:
         conn.executescript(schema)
         with conn:
             conn.execute("INSERT INTO companies(ticker,name,fetched_at) VALUES('XOM','Exxon Mobil','today')")
             conn.execute("INSERT INTO raw_documents(id,ticker,source,doc_type,content_hash) "
-                         "VALUES(9,'XOM','gdelt','news','old')")
+                         "VALUES(9,'XOM',?,'news','old')", (legacy_source,))
             conn.execute("INSERT INTO esg_signals(document_id,ticker,model_version) VALUES(9,'XOM','old')")
     init_db(db_path)
     init_db(db_path)
     with closing(get_connection(db_path)) as conn:
+        assert conn.execute("SELECT source FROM raw_documents WHERE id=9").fetchone()[0] == legacy_source
         assert not conn.execute("PRAGMA foreign_key_check").fetchall()
         assert conn.execute("SELECT document_id FROM esg_signals").fetchone()[0] == 9
+        assert DocumentRepo(conn).insert(ticker="XOM", source="rss",
+                                         doc_type="news", content_hash="historical") > 9
         assert DocumentRepo(conn).insert(ticker="XOM", source="google_rss",
                                         doc_type="news", content_hash="new") > 9
 
