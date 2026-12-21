@@ -1,8 +1,8 @@
 name: Environment recovery and provider observations
 on:
   workflow_dispatch:
-  push:
-    branches: [phase-2/collector-validation]
+  pull_request:
+    branches: [phase-1/mac-audit-ef7682a]
     paths: ['.github/workflows/recovery.yml', 'scripts/probe_sources.py', 'src/esg_lens/collectors/**']
 permissions:
   contents: read
