@@ -1,0 +1,52 @@
+"""Run actual collectors against a disposable database and print aggregate evidence only."""
+import asyncio
+import json
+import tempfile
+from contextlib import closing
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from time import monotonic
+
+from esg_lens.config import settings
+from esg_lens.db.engine import get_connection, init_db
+from esg_lens.jobs.runner import collect
+
+
+def result(row):
+    if row["status"] == "failed":
+        return "failed"
+    if row["source"] == "yfinance":
+        return "metadata_" + row["status"]
+    return "documents" if row["n_fetched"] else "empty"
+
+
+async def probe(folder, sources):
+    since = (datetime.now(timezone.utc) - timedelta(days=90)).date().isoformat()
+    db = init_db(folder / "probe.db")
+    settings.CACHE_DIR = str(folder / "cache")
+    with closing(get_connection(db)) as conn:
+        for mode, selected in [("single", [s]) for s in sources] + [("combined", sources)]:
+            for ticker in ("AAPL", "XOM"):
+                before = conn.execute("SELECT coalesce(max(id),0) FROM collection_runs").fetchone()[0]
+                start = monotonic()
+                await collect(conn, ticker, since, selected, None, False)
+                elapsed = round(monotonic() - start, 2)
+                rows = conn.execute(
+                    "SELECT source, status, n_fetched, n_new, ran_at, duration_ms FROM collection_runs "
+                    "WHERE id>? AND ticker=? ORDER BY id", (before, ticker)
+                ).fetchall()
+                if sorted(r["source"] for r in rows) != sorted(selected):
+                    raise RuntimeError("Missing or unexpected provider attempts")
+                for row in rows:
+                    print("PROBE " + json.dumps(dict(row) | {
+                        "ticker": ticker, "mode": mode, "outcome": result(row),
+                        "batch_seconds": elapsed,
+                    }), flush=True)
+        assert conn.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+        assert not conn.execute("PRAGMA foreign_key_check").fetchall()
+
+
+if __name__ == "__main__":
+    providers = ["google_rss", "yfinance", "gdelt"]
+    with tempfile.TemporaryDirectory() as root:
+        asyncio.run(probe(Path(root), providers))
