@@ -1,3 +1,125 @@
+# ESG Lens development roadmap
+
+**Approved 21 December 2026 · Active release v1.0 · Validation in progress**
+
+**Start here.** Reproduce the baseline on a clean Mac checkout, test the live collectors and expand the company sample. Start the search for external ratings immediately, alongside phases 1–3. The prototype works, but the last reported run had **0 of 50 required external rating pairs**.
+
+This checklist tracks the approved work. The [v1 acceptance matrix](../docs/v1-acceptance.md) tracks the original 54 requirements. Keep its IDs when reporting results. The phase numbers below apply to this plan only. Earlier phase numbers, percentages and scope exclusions are archived at the end.
+
+| Release | Working estimate | Milestone |
+|---|---|---|
+| [v1.0](#v10-validation) | Weeks 1–2, 7–14 working days | Reproducible pipeline, live source checks and measured validation |
+| [v1.5](#v15-analytics-and-deployment) | Weeks 3–4, 5–8 working days | Dashboard, reports and interactive demo |
+| [v2.0](#v20-research-and-expansion) | Weeks 5–6, 8–15 working days | Research features, India feasibility assessment and release candidate |
+
+Timing depends on provider access, data rights, human review and infrastructure. Record delays against the affected milestone. Targets below are goals. Report actual outcomes even when a target is missed.
+
+## v1.0 Validation
+
+### 1. Reproduce the engineering baseline
+
+- [ ] Start from a clean checkout on macOS. Audit dependencies, architecture, configuration, logging, error handling, database integrity and duplicate records. Run the full offline suite against the 131-test baseline.
+- [ ] Verify both FinBERT models on CPU, offline restart, Docker build and startup, browser checks and recovery. Document setup and recovery commands.
+- [ ] Publish the prepared environment snapshot through setup and verify restoration in a fresh instance. Record versions, configuration hash and test results.
+
+### 2. Verify live collectors
+
+- [ ] Run each provider separately and together. Record timestamps, response status, usable evidence or metadata, latency, errors and cached repeat behavior. Distinguish a successful empty response from a failure.
+- [ ] Improve Google News RSS queries and duplicate handling. Verify GDELT queries, rate limits, retries and backoff (COLL-03).
+- [ ] Configure a real SEC operator contact and user agent outside Git. Verify EDGAR filing extraction and SEC litigation notices against the correct companies (COLL-04).
+- [ ] Diagnose Yahoo Finance metadata failures, test cache and forced refresh behavior, and assess alternative providers (COLL-05).
+- [ ] Test provider fallback, freshness indicators, source monitoring, aliases and subsidiaries. Document remaining restrictions. Leave blocked live checks open until verified.
+
+### 3. Expand coverage
+
+- [ ] Freeze a reproducible sample of 150 US-listed companies across technology, healthcare, financials, energy, consumer discretionary, consumer staples, industrials, utilities, materials, real estate, communication services.
+- [ ] Inspect the original 11 insufficient-data cases. Test longer historical windows where permitted, match companies and preserve dated evidence snapshots.
+- [ ] Report scored and missing companies by source and sector, including coverage bias. Aim for at least 120 scored initially and 85–90% coverage after improvements. Preserve null scores when evidence is insufficient.
+
+### 4. Benchmark against external ratings — VAL-02
+
+- [ ] Assess Sustainalytics, MSCI, LSEG/Refinitiv, S&P Global, Bloomberg and open academic datasets. Document provenance, licensing, observation dates, scale direction and company identifiers. Prioritize freely usable, attributable ratings.
+- [ ] Extend [the benchmark script](../scripts/benchmark.py) to select a scoring configuration explicitly, enforce a documented date alignment rule and validate company mappings. Retain the input fields `ticker,score,provider,as_of,higher_is_better,source_url`.
+- [ ] Freeze evaluation rules and the held-out sample before tuning. Use one provider and comparable scale per report. Keep external ratings out of scoring. Exclude and explain unmatched or stale observations.
+- [ ] Require **at least 50 genuine matched pairs and a defined Spearman correlation**. Never substitute synthetic ratings or zeros. Report weak agreement honestly. If data is unavailable, publish the shortfall and keep VAL-02 open.
+- [ ] Automate Kendall’s tau, Pearson where appropriate, bootstrap intervals, sector breakdowns, sensitivity analysis and outlier review. Include scatter, sector correlation, disagreement, score distribution, confidence versus disagreement and top/bottom comparison charts.
+
+### 5. Evaluate NLP on real evidence
+
+- [ ] Collect 300–500 permitted headlines and filing excerpts. At 500, aim for 100 each across environmental, social, governance, non-ESG and mixed or ambiguous events. Define how mixed cases will be evaluated.
+- [ ] Write annotation guidance and build a review interface. Separate optional AI suggestions from independent human judgments. Record adjudication and prevent related stories crossing development and held-out splits.
+- [ ] Evaluate ESG classification and sentiment separately against simple baselines. Publish accuracy, precision, recall, macro and per-class F1, confusion matrices, calibration, latency and recurring errors.
+- [ ] Target ESG macro F1 ≥ 0.80, zero duplicate leakage and <10 seconds for 50 headlines on warmed CPU. Retain the 18 synthetic examples for regression checks. Consider fine-tuning only after error analysis.
+
+### 6. Review scoring and close v1.0
+
+- [ ] Audit category and pillar weights, time decay, controversy penalties, source credibility, confidence, company size, media coverage and sector materiality. Repeat sensitivity tests and verify historical consistency.
+- [ ] Version methodology changes. Document how to trace each score to its evidence, dates and configuration. Publish results, limitations and reproduction steps.
+- [ ] Reconcile the [release status](../docs/release-status.md), README and acceptance matrix with dated evidence. Verify all original requirements and confirm environment restoration before declaring v1.0 complete.
+
+## v1.5 Analytics and deployment
+
+### 7. Extend the existing dashboard
+
+- [ ] **Portfolio** — pillar scores, evidence coverage, sector exposure, risk flags, controversies, freshness and score distributions.
+- [ ] **Company** — profile, radar chart, score history, peer percentile, positive and negative developments, controversy timeline, confidence and evidence.
+- [ ] **Comparison** — up to five companies with aligned metrics, radar charts, trends, coverage, rankings and industry benchmarks.
+- [ ] **Industry** — sector heatmaps, rankings, distributions, leaders, laggards, controversies and peer averages.
+- [ ] **Model performance** — evaluation metrics, confusion matrix, external agreement, sensitivity, coverage, latency and limitations.
+- [ ] **Evidence explorer** — search and filter by date, source, category and sentiment. Expose exclusions, duplicates and source links.
+- [ ] Test responsive light and dark themes, accessible colors, keyboard use and reduced motion. Use subtle transitions and reserve 3D for views where it improves interpretation.
+
+### 8. Reporting and exports
+
+- [ ] Generate company and portfolio PDFs, benchmark reports, CSV and Excel exports. Improve JSON exports and verify values against API responses.
+- [ ] Include an executive summary, scores, trends, risks, citations, limitations, generation date and methodology version. Check missing values and redistribution rights.
+
+### 9. Deployment
+
+- [ ] Preserve full local operation. Target ₹0 recurring cost for an interactive public demo using approved precomputed data. Display snapshot dates and distinguish the demo from live analysis.
+- [ ] Evaluate hosting costs, Docker image size, PostgreSQL and queued inference workers for hosted use. Assess source licensing before enabling public live analysis.
+- [ ] Verify secret handling, input validation, rate limits, access controls, monitoring, deployment checks and rollback. Test desktop and mobile flows before linking the demo from the portfolio.
+- [ ] Obtain approval before paid infrastructure or public deployment. Keep hosted live analysis conditional on data rights and capacity.
+
+## v2.0 Research and expansion
+
+### 10. Evidence-grounded research assistant
+
+- [ ] Implement chunking, embeddings, retrieval, metadata filters and cited answers. Evaluate local models and open-source embeddings first.
+- [ ] Test score changes, company comparisons and portfolio controversies. Measure retrieval quality, citation support and abstention when evidence is insufficient.
+
+### 11. Greenwashing research
+
+- [ ] Match company claims with independently reported evidence by entity, period and metric. Show both sources, flag possible inconsistencies for review and evaluate false positives. Avoid unsupported misconduct claims.
+
+### 12. Portfolio optimization
+
+- [ ] Add ESG exposure, user constraints, risk and return metrics, efficient frontiers, scenario comparisons and diversification analysis. Backtest with point-in-time data and document assumptions and bias.
+
+### 13. Indian market feasibility
+
+- [ ] Assess NSE/BSE, NIFTY 50 and 500 coverage, SEBI BRSR disclosures, company reports and local regulatory announcements. Document permissions and methodology differences before extending coverage.
+- [ ] Pilot India-specific sector benchmarks if evidence and licensing permit. Record a decision on expansion and comparability with US scores.
+
+### 14. Release and portfolio presentation
+
+- [ ] Refresh README, architecture diagrams, screenshots, demonstration video and installation instructions. Publish permissible validation results, provenance, model and dataset cards, and methodology.
+- [ ] Maintain a changelog and versioned GitHub releases. Prepare a technical case study, portfolio page, measured resume bullets, interview notes and LinkedIn draft. Confirm approval before public announcements.
+
+## How to track execution
+
+Use focused development branches and descriptive commits. For each phase, run relevant automated, regression and live checks, update documentation and record results below. Link the commit or report before checking off a task. Preserve the working application and keep unresolved dependencies visible.
+
+| Date | Evidence or decision | Next action |
+|---|---|---|
+| 2026-12-18 | [Validation report](../docs/validation/2026-12-18.json) — 131 tests passed, 39/50 companies scored, 11 insufficient, 0 external pairs. | Reproduce and extend the baseline. |
+| 2026-12-21 | Three-release roadmap approved. | Start phase 1 and external dataset assessment in parallel. |
+
+## Historical record
+
+<details>
+<summary>December 18 baseline and original roadmap (historical phase numbering)</summary>
+
 > **Current status (2026-12-18):** Implementation has progressed beyond this original roadmap. See `docs/v1-acceptance.md` for requirement-level evidence. Phases 0, 2, 3 and 4 are implemented and verified offline; Phase 1 live GDELT/SEC/Yahoo checks and Phase 5 external benchmarking remain blocked. Dashboard/RSS/packaging extensions are preserved by user approval. The original plan below is retained for provenance; its old progress percentages are historical.
 
 # Roadmap: ESG Lens — Portfolio Sustainability Analyzer
@@ -272,3 +394,5 @@ Notes:
 - Phase 3's acceptance fixture (`tests/unit/test_scoring_fixture.py`) is written and skipping.
   It activates automatically the moment `src/esg_lens/scoring/` becomes importable, which is the
   intended TDD gate from `docs/handoff_to_backend.md` Phase 3.
+
+</details>
