@@ -20,7 +20,7 @@ Timing depends on provider access, data rights, human review and infrastructure.
 
 - [x] Audit the macOS source baseline, dependencies, configuration, logging, error paths and database integrity. Reproduce the 131 offline tests and verify the legacy RSS migration fix with 133 passing tests.
 - [x] Verify real CPU inference and two offline API starts with the cached models. Document setup and recovery in [model setup](../docs/model-setup.md).
-- [ ] Repeat from a fresh Git clone with pinned NLP dependencies. Verify Docker build and startup, browser checks and recovery. Record versions, configuration hash and test results.
+- [x] Verify the pinned Linux image build, Chromium checks, local Docker startup, cached offline inference and service recovery. See the [December 21 follow-up](../docs/validation/2026-12-21.md#docker-and-browser-follow-up).
 - [ ] Publish the prepared environment snapshot through setup and verify restoration in a fresh instance. Record versions, configuration hash and test results.
 
 ### 2. Verify live collectors
@@ -115,7 +115,7 @@ Use focused development branches and descriptive commits. For each phase, run re
 |---|---|---|
 | 2026-12-18 | [Validation report](../docs/validation/2026-12-18.json) — 131 tests passed, 39/50 companies scored, 11 insufficient, 0 external pairs. | Reproduce and extend the baseline. |
 | 2026-12-21 | Three-release roadmap approved. | Start phase 1 and external dataset assessment in parallel.
-| 2026-12-21 | [Mac audit and migration results](../docs/validation/2026-12-21.md) — 133 tests passed. | Verify the pinned NLP environment, container, browser and restored snapshot. |
+| 2026-12-21 | [Mac audit and migration results](../docs/validation/2026-12-21.md) — 133 tests passed. | Docker recovery and browser checks passed. Verify the managed snapshot in a fresh instance. |
 
 ## Historical record
 
