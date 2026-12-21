@@ -35,70 +35,48 @@ def _choose_parser() -> str:
 
 
 def split_10k_items(html: str) -> dict[str, str]:
-    """Split 10-K HTML into Item 1 and Item 1A sections via BeautifulSoup + regex.
-
-    Parses html with BeautifulSoup using lxml if available else html.parser,
-    extracts text via soup.get_text(separator newline), then applies regex
-    r"^\\s*ITEM\\s+1A?\\b" with IGNORECASE|MULTILINE to find boundaries.
-    Handles malformed variants: ITEM 1., ITEM 1A - RISK FACTORS, ITEM\\xa01A, etc.
-    Returns {"Item 1": text, "Item 1A": text} or empty dict if neither found.
-    Caller logs and skips empty results.
-
-    Keeps only Item 1 and Item 1A sections; other items are discarded.
-    Fallback: if extracted text <500 chars and no ITEM found, return {}.
-    """
-    parser = _choose_parser()
+    """Extract substantive 10-K Business and Risk Factors sections."""
     try:
-        soup = BeautifulSoup(html, parser)
+        soup = BeautifulSoup(html, _choose_parser())
+        for tag in soup.find_all(["script", "style"]):
+            tag.decompose()
         text = soup.get_text(separator="\n")
     except Exception as e:
         log.warning("edgar_soup_parse_failed", error=str(e))
         text = html
 
-    # Normalize nbsp and whitespace
     text = text.replace("\xa0", " ").replace("&nbsp;", " ")
-
-    # Fallback <500 chars: if text is tiny and no ITEM markers, treat as empty
-    # so caller can skip creating RawDocument rows for malformed filings
-    if len(text.strip()) < 500:
-        # still attempt split; if no ITEM found we return {}
-        pass
-
-    # Find all ITEM boundaries to correctly truncate Item 1/1A before Item 1B/Item 2
-    all_item_re = re.compile(r"^\s*ITEM\s+\d+[A-Z]?\b", re.IGNORECASE | re.MULTILINE)
-    all_matches = list(all_item_re.finditer(text))
-    item_matches = list(ITEM_RE.finditer(text))
-    if not item_matches:
-        return {}
-
-    # Build sections: slice between all ITEM headings, but only keep Item 1 and Item 1A
+    heading_re = re.compile(
+        r"^[ \t]*ITEM[ \t]+(\d+[A-Z]?)\b",
+        re.IGNORECASE | re.MULTILINE,
+    )
+    matches = list(heading_re.finditer(text))
     result: dict[str, str] = {}
-    # Map each item heading start to its index in all_matches for correct end boundary
-    for m in item_matches:
-        matched_text = m.group(0)
-        normalized = matched_text.upper().replace(" ", "").replace("\xa0", "")
-        is_1a = "1A" in normalized
-        key = "Item 1A" if is_1a else "Item 1"
-        if key in result:
-            continue  # keep first occurrence only
-        # Find position of this match in all_matches
-        start = m.start()
-        # Find next all_matches after this start
-        next_start = None
-        for am in all_matches:
-            if am.start() > start:
-                next_start = am.start()
-                break
-        end = next_start if next_start is not None else len(text)
-        section_text = text[start:end].strip()
-        if section_text:
-            result[key] = section_text
-        if len(result) == 2:
-            break
 
-    # Only return Item 1 and Item 1A keys
-    filtered = {k: v for k, v in result.items() if k in ("Item 1", "Item 1A")}
-    return filtered
+    for idx, match in enumerate(matches):
+        item = match.group(1).upper()
+        if item not in ("1", "1A"):
+            continue
+
+        end = matches[idx + 1].start() if idx + 1 < len(matches) else len(text)
+        section = text[match.start():end].strip()
+        section = re.sub(r"\n{3,}", "\n\n", section)
+
+        # Reject heading-only table-of-contents entries.
+        toc_pattern = (
+            r"ITEM\s+1A?\s*[.\-–—:]?\s*"
+            r"(?:BUSINESS|RISK\s+FACTORS)"
+            r"\s*[.\s]*\d*\s*"
+        )
+        if re.fullmatch(toc_pattern, section, re.IGNORECASE):
+            continue
+
+        key = f"Item {item}"
+        # Prefer substantive text over earlier duplicate headings.
+        if len(section) > len(result.get(key, "")):
+            result[key] = section
+
+    return result
 
 
 class EdgarCollector(Collector):
@@ -211,7 +189,7 @@ class EdgarCollector(Collector):
         if self.conn is not None:
             try:
                 self.conn.execute(
-                    "UPDATE companies SET cik = ? WHERE ticker = ? AND (cik IS NULL OR cik != ?)",
+                    "UPDATE companies SET cik = ? WHERE ticker = ? AND (cik IS NULLOR cik != ?)",
                     (cik_padded, ticker_up, cik_padded),
                 )
                 self.conn.commit()
@@ -260,7 +238,7 @@ class EdgarCollector(Collector):
 
         for idx in selected_indices:
             form = forms[idx]
-            accession = accession_numbers[idx] if idx < len(accession_numbers) else ""
+            accession = accession_numbers[idx] if idx < len(accession_numbers) else""
             filing_date = filing_dates[idx] if idx < len(filing_dates) else None
             primary_doc = primary_docs[idx] if idx < len(primary_docs) else ""
 
@@ -284,7 +262,7 @@ class EdgarCollector(Collector):
                 filing_resp = await client.get(filing_url, headers=filing_headers, force_refresh=force_refresh)
                 html = filing_resp.text
             except Exception as e:
-                # Handle 404 and other errors: log structlog edgar_filing_not_found then skip
+                # Handle 404 and other errors: log structlog edgar_filing_not_foundthen skip
                 status = None
                 try:
                     # httpx.HTTPStatusError has response

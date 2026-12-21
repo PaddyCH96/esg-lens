@@ -3,11 +3,13 @@ services:
     build: .
     ports: ["127.0.0.1:8000:8000"]
     environment:
-      USER_AGENT: "${USER_AGENT:-ESG-Lens/0.1.0 (contact: esg-lens@example.com)}"
+      CONTACT_EMAIL: "${CONTACT_EMAIL:?Set CONTACT_EMAIL in .env}"
+      USER_AGENT: "${USER_AGENT:?Set USER_AGENT in .env}"
     volumes:
       - esg-data:/data
       - esg-models:/models
     restart: unless-stopped
+
 volumes:
   esg-data:
   esg-models:
