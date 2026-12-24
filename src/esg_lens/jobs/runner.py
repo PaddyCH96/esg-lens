@@ -13,6 +13,7 @@ from uuid import uuid4
 
 from esg_lens.collectors.edgar import EdgarCollector
 from esg_lens.collectors.gdelt import GdeltCollector
+from esg_lens.collectors.gdelt_bulk import GdeltBulkCollector
 from esg_lens.collectors.rss import GoogleNewsCollector, SecLitigationCollector
 from esg_lens.collectors.yfinance_meta import YFinanceMetadataProvider
 from esg_lens.config import get_scoring_config, settings
@@ -23,7 +24,7 @@ from esg_lens.errors import CollectorError, DomainError, NlpError, ScoringError
 
 log = structlog.get_logger(__name__)
 COLLECTORS = {"gdelt": GdeltCollector, "edgar": EdgarCollector,
-              "google_rss": GoogleNewsCollector, "sec_litigation": SecLitigationCollector}
+              "google_rss": GoogleNewsCollector, "gdelt_bulk": GdeltBulkCollector, "sec_litigation": SecLitigationCollector}
 DEFAULT_SOURCES = ("google_rss", "edgar", "yfinance")
 AVAILABLE_SOURCES = (*COLLECTORS, "yfinance")
 
@@ -164,7 +165,7 @@ def unique_documents(documents):
     for document in ordered:
         title = re.sub(r"[^\w\s]", "", (document["title"] or "").casefold())
         title = " ".join(title.split())
-        key = ("news", title) if document["source"] in ("gdelt", "google_rss") and title else ("id", document["id"])
+        key = ("news", title) if document["source"] in ("gdelt", "google_rss", "gdelt_bulk") and title else ("id", document["id"])
         unique.setdefault(key, document)
     return sorted(unique.values(), key=lambda d: d["id"])
 
@@ -180,6 +181,12 @@ async def run_item(conn, pipeline, job_id, ticker, lookback, sources, force_refr
     try:
         stage(conn, job_id, ticker, "collecting")
         warnings = await collect(conn, ticker, start.date().isoformat(), sources, job_id, force_refresh)
+        if "gdelt failed" in warnings or "gdelt partial" in warnings:
+            missing = [s for s in ("google_rss", "gdelt_bulk") if s not in sources]
+            if missing:
+                warnings.extend(await collect(conn, ticker, start.date().isoformat(),
+                                              missing, job_id, force_refresh))
+                sources = [*sources, *missing]
         marks = ",".join("?" for _ in sources)
         documents = conn.execute(
             f"SELECT * FROM raw_documents WHERE ticker=? AND source IN ({marks}) "

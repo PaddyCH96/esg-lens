@@ -41,7 +41,7 @@ CREATE TABLE IF NOT EXISTS raw_documents (
     id             INTEGER PRIMARY KEY AUTOINCREMENT,
     ticker         TEXT NOT NULL REFERENCES companies(ticker) ON DELETE CASCADE,
     -- Preserve historical rss provenance. Only named feeds are selectable in the API.
-    source         TEXT NOT NULL CHECK (source IN ('gdelt','edgar','yfinance','newsapi','rss','google_rss','sec_litigation')),
+    source         TEXT NOT NULL CHECK (source IN ('gdelt','edgar','yfinance','newsapi','rss','google_rss','sec_litigation','gdelt_bulk')),
     doc_type       TEXT NOT NULL CHECK (doc_type IN ('news','filing_section','press_release')),
     external_id    TEXT,                               -- GDELT doc id / EDGAR accession no.
     url            TEXT,

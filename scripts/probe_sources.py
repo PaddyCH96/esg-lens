@@ -62,13 +62,26 @@ async def run_checks(folder, sources):
                     category = next((key for key in (
                         "429", "403", "401", "502", "503", "504", "budget", "rejected", "incomplete",
                         "Metadata unavailable", "timed out", "ConnectTimeout", "ReadTimeout",
-                        "TimeoutError", "YFRateLimitError", "HTTPError", "JSONDecodeError",
+                        "TimeoutError", "GKG", "YFRateLimitError", "HTTPError", "JSONDecodeError",
                         "TypeError", "ConnectionError", "ProxyError", "SSLError"
                     ) if key in detail), "other" if detail else None)
                     print("PROBE " + json.dumps(dict(row) | {
                         "ticker": ticker, "mode": mode, "outcome": result(row),
                         "batch_seconds": elapsed, "error_category": category,
+                        **({"bulk_error": detail[:160]} if row["source"] == "gdelt_bulk" and detail else {}),
                     }), flush=True)
+        if "edgar" in sources:
+            for symbol, expected in (("AAPL", "0000320193"), ("XOM", "0000034088")):
+                filings = conn.execute(
+                    "SELECT filing_type, filing_section, raw_json FROM raw_documents "
+                    "WHERE ticker=? AND source='edgar'", (symbol,)
+                ).fetchall()
+                if any(json.loads(row["raw_json"])["cik"] != expected for row in filings):
+                    raise RuntimeError("SEC issuer mismatch")
+                print("PROBE " + json.dumps({"ticker": symbol, "source": "edgar_identity",
+                      "expected_cik": expected, "documents": len(filings),
+                      "forms": sorted({r["filing_type"] for r in filings}),
+                      "sections": sorted({r["filing_section"] for r in filings if r["filing_section"]})}))
         assert conn.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
         assert not conn.execute("PRAGMA foreign_key_check").fetchall()
 
@@ -77,7 +90,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--sec", action="store_true", help="Include SEC with a real USER_AGENT")
     args = parser.parse_args()
-    providers = ["google_rss", "yfinance", "gdelt"]
+    providers = ["google_rss", "yfinance", "gdelt_bulk", "gdelt"]
     if args.sec:
         if "example." in settings.USER_AGENT or ".test" in settings.USER_AGENT:
             parser.error("Set a real SEC contact in USER_AGENT")
