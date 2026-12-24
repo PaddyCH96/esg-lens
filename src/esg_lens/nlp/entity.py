@@ -2,6 +2,7 @@
 
 import re
 from difflib import SequenceMatcher
+
 from esg_lens.nlp.clean import normalized
 
 

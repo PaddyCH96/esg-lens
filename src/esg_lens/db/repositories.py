@@ -5,7 +5,6 @@ from __future__ import annotations
 import sqlite3
 from typing import Any
 
-
 COMPANY_FIELDS = frozenset((
     'cik', 'sector', 'industry', 'country', 'exchange', 'market_cap', 'currency',
     'external_esg_score', 'external_esg_provider', 'metadata_json', 'fetched_at', 'updated_at',

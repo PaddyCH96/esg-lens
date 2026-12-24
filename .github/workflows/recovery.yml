@@ -1,0 +1,85 @@
+name: Environment recovery and provider observations
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [phase-1/mac-audit-ef7682a]
+    paths: ['.github/workflows/recovery.yml', 'scripts/probe_sources.py', 'scripts/verify_restore.sh', 'scripts/setup_environment.sh', 'src/esg_lens/collectors/**']
+permissions:
+  contents: read
+jobs:
+  providers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e '.[dev]'
+      - name: Observe individual collectors and combined repeat
+        env:
+          SEC_CONTACT: ${{ secrets.ESG_LENS_SEC_USER_AGENT }}
+        run: |
+          set -o pipefail
+          args=()
+          if [[ -n "$SEC_CONTACT" ]]; then
+            export USER_AGENT="$SEC_CONTACT"
+            args+=(--sec)
+          else
+            echo "::warning::SEC checks skipped because ESG_LENS_SEC_USER_AGENT is unavailable"
+          fi
+          unset SEC_CONTACT
+          python -u -m scripts.probe_sources --verify "${args[@]}" | grep --line-buffered '^PROBE '
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      HF_HOME: ${{ github.workspace }}/data/models
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: bash scripts/setup_environment.sh
+      - uses: actions/cache/save@v4
+        with:
+          key: esg-prepared-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            .venv
+            data/models/hub
+  restore:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      HF_HOME: ${{ github.workspace }}/data/models
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: test ! -e .venv && test ! -e data/models/hub
+      - uses: actions/cache/restore@v4
+        with:
+          key: esg-prepared-${{ github.run_id }}-${{ github.run_attempt }}
+          fail-on-cache-miss: true
+          path: |
+            .venv
+            data/models/hub
+      - name: Verify restored dependencies and CPU inference without installation
+        run: bash scripts/verify_restore.sh
+      - name: Require API readiness
+        run: |
+          .venv/bin/python -m uvicorn esg_lens.api.main:app --host 127.0.0.1 --port 8010 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          curl -fsS --retry 30 --retry-delay 3 --retry-connrefused http://127.0.0.1:8010/api/v1/healthz | tee health.json
+          jq -e '.models_loaded == true and .db == "ok"' health.json

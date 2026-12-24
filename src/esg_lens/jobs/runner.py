@@ -3,15 +3,18 @@
 import asyncio
 import json
 import re
-import structlog
-from structlog.contextvars import bound_contextvars
+import time
 from contextlib import closing, suppress
 from dataclasses import asdict
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from uuid import uuid4
+
+import structlog
+from structlog.contextvars import bound_contextvars
 
 from esg_lens.collectors.edgar import EdgarCollector
 from esg_lens.collectors.gdelt import GdeltCollector
+from esg_lens.collectors.gdelt_bulk import GdeltBulkCollector
 from esg_lens.collectors.rss import GoogleNewsCollector, SecLitigationCollector
 from esg_lens.collectors.yfinance_meta import YFinanceMetadataProvider
 from esg_lens.config import get_scoring_config, settings
@@ -22,13 +25,13 @@ from esg_lens.errors import CollectorError, DomainError, NlpError, ScoringError
 
 log = structlog.get_logger(__name__)
 COLLECTORS = {"gdelt": GdeltCollector, "edgar": EdgarCollector,
-              "google_rss": GoogleNewsCollector, "sec_litigation": SecLitigationCollector}
+              "google_rss": GoogleNewsCollector, "gdelt_bulk": GdeltBulkCollector, "sec_litigation": SecLitigationCollector}
 DEFAULT_SOURCES = ("google_rss", "edgar", "yfinance")
 AVAILABLE_SOURCES = (*COLLECTORS, "yfinance")
 
 
 def utcnow():
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def enqueue(conn, tickers, force_refresh):
@@ -82,10 +85,12 @@ def stage(conn, job_id, ticker, value):
 async def collect(conn, ticker, since, sources, job_id, force_refresh):
     errors = []
     if "yfinance" in sources:
+        started = time.monotonic()
         metadata = None
+        provider = YFinanceMetadataProvider()
         try:
             metadata = await asyncio.wait_for(
-                YFinanceMetadataProvider().fetch_yfinance_metadata(ticker, conn, force_refresh=force_refresh),
+                provider.fetch_yfinance_metadata(ticker, conn, force_refresh=force_refresh),
                 timeout=settings.COLLECTOR_TIMEOUT_SECONDS,
             )
             if metadata is None:
@@ -94,9 +99,10 @@ async def collect(conn, ticker, since, sources, job_id, force_refresh):
             log.exception("metadata_collection_failed", ticker=ticker)
             errors.append("yfinance failed")
         with conn:
-            conn.execute("INSERT INTO collection_runs(ticker,source,job_id,status,n_fetched,error) VALUES(?,?,?,?,?,?)",
+            conn.execute("INSERT INTO collection_runs(ticker,source,job_id,status,n_fetched,error,duration_ms) VALUES(?,?,?,?,?,?,?)",
                          (ticker, "yfinance", job_id, "cached" if metadata and metadata.get("cached") else "ok" if metadata else "failed",
-                          0, None if metadata else "Metadata unavailable; existing values retained"))
+                          0, None if metadata else f"{getattr(provider, 'failure', 'Metadata unavailable')}; existing values retained",
+                          int((time.monotonic() - started) * 1000)))
     if not CompanyRepo(conn).get(ticker):
         CompanyRepo(conn).upsert(ticker, ticker, fetched_at=utcnow().isoformat())
     for source, factory in COLLECTORS.items():
@@ -110,6 +116,8 @@ async def collect(conn, ticker, since, sources, job_id, force_refresh):
         run = conn.execute("SELECT status FROM collection_runs WHERE id=?", (collector.last_run_id,)).fetchone()
         if not run or run["status"] == "failed":
             errors.append(f"{source} failed")
+        elif run["status"] == "partial":
+            errors.append(f"{source} partial")
     return errors
 
 
@@ -150,15 +158,15 @@ async def run_job(pipeline, lock, job_id, tickers, lookback, sources, force_refr
 
 def unique_documents(documents):
     """Collapse identical news headlines across publishers; keep strongest source first."""
-    from esg_lens.nlp.pipeline import source_tier
     from esg_lens.config import load_yaml
+    from esg_lens.nlp.pipeline import source_tier
     sources = load_yaml("sources")
     unique = {}
     ordered = sorted(documents, key=lambda d: (source_tier(d["domain"], sources), d["source"] == "google_rss", d["id"]))
     for document in ordered:
         title = re.sub(r"[^\w\s]", "", (document["title"] or "").casefold())
         title = " ".join(title.split())
-        key = ("news", title) if document["source"] in ("gdelt", "google_rss") and title else ("id", document["id"])
+        key = ("news", title) if document["source"] in ("gdelt", "google_rss", "gdelt_bulk") and title else ("id", document["id"])
         unique.setdefault(key, document)
     return sorted(unique.values(), key=lambda d: d["id"])
 
@@ -174,6 +182,12 @@ async def run_item(conn, pipeline, job_id, ticker, lookback, sources, force_refr
     try:
         stage(conn, job_id, ticker, "collecting")
         warnings = await collect(conn, ticker, start.date().isoformat(), sources, job_id, force_refresh)
+        if "gdelt failed" in warnings or "gdelt partial" in warnings:
+            missing = [s for s in ("google_rss", "gdelt_bulk") if s not in sources]
+            if missing:
+                warnings.extend(await collect(conn, ticker, start.date().isoformat(),
+                                              missing, job_id, force_refresh))
+                sources = [*sources, *missing]
         marks = ",".join("?" for _ in sources)
         documents = conn.execute(
             f"SELECT * FROM raw_documents WHERE ticker=? AND source IN ({marks}) "

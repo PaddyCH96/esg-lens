@@ -2,7 +2,7 @@
 
 import json
 import re
-from datetime import datetime, timezone
+from datetime import UTC
 from email.utils import parsedate_to_datetime
 from urllib.parse import urlsplit
 from xml.etree import ElementTree
@@ -29,8 +29,8 @@ def parse_item(item, ticker, source, since):
     except (ValueError, TypeError, OverflowError):
         return None
     if date.tzinfo is None:
-        date = date.replace(tzinfo=timezone.utc)
-    date = date.astimezone(timezone.utc)
+        date = date.replace(tzinfo=UTC)
+    date = date.astimezone(UTC)
     if not title or not host or (since and date.date().isoformat() < since[:10]):
         return None
 
@@ -67,8 +67,13 @@ class GoogleNewsCollector(RSSCollector):
 
     async def fetch(self, ticker, since=None, *, job_id=None, force_refresh=False):
         aliases = self.aliases(ticker)
-        name = (aliases[0] if aliases else ticker).replace('"', "")
-        query = f'"{name}" (emissions OR pollution OR labor OR safety OR governance OR fraud) when:90d'
+        # Keep the legal issuer and a few known variants in the same query.
+        names = [re.sub(r'["()]+', " ", a).strip() for a in aliases if len(a) >= 4]
+        quoted = [f'"{name}"' for name in dict.fromkeys(names) if name][:4]
+        if not quoted:
+            quoted = [f'"{ticker}"']
+        issuer = quoted[0] if len(quoted) == 1 else "(" + " OR ".join(quoted) + ")"
+        query = f'{issuer} (emissions OR pollution OR labor OR safety OR governance OR fraud) when:90d'
         response = await self.http.get(
             GOOGLE, params={"q": query, "hl": "en-US", "gl": "US", "ceid": "US:en"},
             force_refresh=force_refresh,
@@ -83,8 +88,8 @@ class SecLitigationCollector(RSSCollector):
     async def fetch(self, ticker, since=None, *, job_id=None, force_refresh=False):
         aliases = [alias for alias in self.aliases(ticker) if len(alias) >= 4]
         if not aliases:
-            return []
-        pattern = re.compile(r"(?<!\w)(?:" + "|".join(map(re.escape, aliases)) + r")(?!\w)", re.I)
+            raise ValueError("SEC litigation requires an issuer name or alias of at least four characters")
+        pattern = re.compile(r"(?<!\w)(?:" + "|".join(map(re.escape, aliases)) + r")(?!\w)", re.IGNORECASE)
         response = await self.http.get(SEC, force_refresh=force_refresh)
         return [doc for item in read_items(response.content)
                 if pattern.search(item.findtext("title") or "")

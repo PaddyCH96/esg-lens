@@ -1,7 +1,9 @@
 """Diagnostic evaluation on authored examples, not independent human ground truth."""
 import json
 from pathlib import Path
-from esg_lens.nlp.registry import model_registry, ESG_MODEL
+
+from esg_lens.nlp.registry import ESG_MODEL, model_registry
+
 
 def evaluate(rows, predictions):
     labels=sorted({r['label'] for r in rows} | {p['label'] for p in predictions})

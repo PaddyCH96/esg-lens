@@ -5,11 +5,11 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-import json
 import re
 import sqlite3
-from pathlib import Path
 import sys
+from contextlib import ExitStack, closing
+from pathlib import Path
 
 # Ensure src is importable when running as python -m scripts.backfill or python scripts/backfill.py
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -45,15 +45,9 @@ async def backfill_tickers(
     using INSERT OR IGNORE on (ticker, content_hash) mapping fields ticker source doc_type external_id url domain title body language en published_at filing_type filing_section content_hash collected_at raw_json,
     tracks n_fetched and n_new via cursor rowcount; supports idempotency by content_hash UNIQUE.
     """
-    own_conn = False
     if conn is None:
-        conn = get_connection()
-        own_conn = True
-        # Ensure schema exists
-        try:
-            init_db()
-        except Exception:
-            pass
+        with closing(get_connection(init_db())) as owned:
+            return await backfill_tickers(tickers, owned, since, force_refresh, job_id)
 
     total_fetched = 0
     total_new = 0
@@ -74,7 +68,7 @@ async def backfill_tickers(
         yprovider = YFinanceMetadataProvider()
         try:
             await yprovider.fetch_yfinance_metadata(ticker, conn, force_refresh=force_refresh)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - isolate third-party metadata failures by ticker
             log.error("yfinance_backfill_failed", ticker=ticker, error=str(e))
 
         # Fallback minimal companies row if still missing (FK for raw_documents)
@@ -84,10 +78,10 @@ async def backfill_tickers(
                 repo = CompanyRepo(conn)
                 import datetime
 
-                now = datetime.datetime.now(datetime.timezone.utc).isoformat()
+                now = datetime.datetime.now(datetime.UTC).isoformat()
                 repo.upsert(ticker, ticker, fetched_at=now, updated_at=now)
                 log.info("backfill_fallback_company_created", ticker=ticker)
-            except Exception as e:
+            except sqlite3.Error as e:
                 log.error("fallback_company_failed", ticker=ticker, error=str(e))
                 continue
 
@@ -96,7 +90,7 @@ async def backfill_tickers(
         for collector in collectors:
             try:
                 docs = await collector.safe_fetch(conn, ticker, since, job_id=job_id, force_refresh=force_refresh)
-            except Exception as e:
+            except sqlite3.Error as e:
                 log.error("collector_safe_fetch_failed", ticker=ticker, source=collector.source, error=str(e))
                 docs = []
 
@@ -135,7 +129,7 @@ async def backfill_tickers(
                     if inserted is not None:
                         n_new += 1
                     total_new += 1 if inserted is not None else 0
-                except Exception as e:
+                except (sqlite3.Error, ValueError) as e:
                     log.warning("document_insert_failed", ticker=ticker, error=str(e))
 
             # N1: report the REAL insert count back onto the collection_runs row safe_fetch wrote.
@@ -149,12 +143,6 @@ async def backfill_tickers(
                 n_new=n_new,
                 job_id=job_id,
             )
-
-    if own_conn:
-        try:
-            conn.close()
-        except Exception:
-            pass
 
     # G-2: a source that collected NOTHING across every ticker is a failure, not a quiet
     # success. Phase 1 exited 0 printing "fetched=15 new=15" while GDELT — the primary news
@@ -191,36 +179,18 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 async def _async_main(args: argparse.Namespace) -> None:
     tickers = [t.strip() for t in args.tickers.split(",") if t.strip()]
-    # Override DB_PATH if provided
-    conn = None
-    if args.db_path:
-        from esg_lens.db.engine import get_connection as _gc
-
-        conn = _gc(args.db_path)
-        # ensure schema
-        try:
-            init_db(args.db_path)
-        except Exception:
-            pass
-
-    result = await backfill_tickers(
-        tickers,
-        conn=conn,
-        since=args.since,
-        force_refresh=args.force_refresh,
-        job_id=args.job_id,
-    )
+    with ExitStack() as stack:
+        conn = None
+        if args.db_path:
+            conn = stack.enter_context(closing(get_connection(init_db(args.db_path))))
+        result = await backfill_tickers(
+            tickers, conn=conn, since=args.since, force_refresh=args.force_refresh, job_id=args.job_id,
+        )
     log.info("backfill_complete", **result)
     per_source = result.get("per_source", {})
     breakdown = " ".join(f"{k}={v}" for k, v in sorted(per_source.items())) or "(no sources ran)"
     print(f"Backfill complete: fetched={result['n_fetched']} new={result['n_new']} tickers={tickers}")
     print(f"  by source: {breakdown}")
-    if conn:
-        try:
-            conn.close()
-        except Exception:
-            pass
-
     # G-2: exit non-zero so a dead source cannot pass for success in CI, a cron job, or a
     # terminal someone skims. The per-source breakdown above says which one.
     dead = result.get("dead_sources") or []
@@ -231,14 +201,9 @@ async def _async_main(args: argparse.Namespace) -> None:
 
 def main(argv: list[str] | None = None) -> None:
     args = parse_args(argv)
-    # Configure logging if not already
-    try:
-        from esg_lens.logging import configure_logging
+    from esg_lens.logging import configure_logging
 
-        configure_logging()
-    except Exception:
-        pass
-
+    configure_logging()
     asyncio.run(_async_main(args))
 
 

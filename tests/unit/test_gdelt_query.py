@@ -1,15 +1,13 @@
 """Unit tests for GDELT query construction D-01..D-03 and normalization — no network."""
 
-import pytest
-import structlog
 
 
 from esg_lens.collectors.gdelt import (
+    _load_esg_terms,
     build_gdelt_queries,
     filtered_aliases,
     normalize_domain,
     parse_seendate,
-    _load_esg_terms,
 )
 
 
@@ -63,7 +61,6 @@ def test_build_gdelt_queries_chunk_at_400_produces_two_and_warning(caplog=None):
     aliases = ["Apple Inc", "Microsoft Corporation"]
     esg_terms = [f"term{i} phrase" for i in range(30)]  # each ~14 chars + OR => >400
     # Capture structlog warning via structlog testing if available, else just check length logic
-    import structlog
     from structlog.testing import capture_logs
 
     with capture_logs() as logs:

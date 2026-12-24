@@ -7,7 +7,8 @@ permissions:
   contents: read
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # Playwright 1.56.1 rejects Ubuntu 26.04 during Chromium installation.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -19,6 +20,7 @@ jobs:
       - name: Offline suite
         run: |
           python -m pip install -e '.[dev]'
+          python -m ruff check
           USER_AGENT='ESG Lens offline tests (ci@esg-lens.test)' python -m pytest -q
       - name: Browser checks with synthetic evidence
         run: |

@@ -1,6 +1,5 @@
 """Tests for Collector ABC never-raise contract and collection_runs logging."""
 
-import sqlite3
 
 import pytest
 
@@ -110,6 +109,7 @@ async def test_safe_fetch_never_raises_and_writes_failed_row(db_conn):
     assert row["n_new"] == 0
     assert row["error"] is not None
     # truncated to 1000 chars
+    assert docs == []
     assert len(row["error"]) <= 1000
     assert "boom" in row["error"]
     assert row["job_id"] == "job2"
@@ -131,6 +131,7 @@ async def test_safe_fetch_uses_parameterised_sql_and_truncates(db_conn):
     # ensure long error is truncated
     docs = await col.safe_fetch(db_conn, "MSFT")
     row = db_conn.execute("SELECT error FROM collection_runs WHERE ticker='MSFT'").fetchone()
+    assert docs == []
     assert len(row["error"]) <= 1000
 
 

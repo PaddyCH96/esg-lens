@@ -8,17 +8,16 @@
 from __future__ import annotations
 
 import json
-import sqlite3
-from datetime import datetime, timezone
-from pathlib import Path
+from datetime import UTC, datetime
 from urllib.parse import urlparse
 
+import httpx
 import structlog
 import yaml
 
 from esg_lens.collectors.base import Collector, RawDocument, content_hash
 from esg_lens.collectors.http import get_http_client
-from esg_lens.config import CONFIG_DIR, load_yaml, settings
+from esg_lens.config import CONFIG_DIR, load_yaml
 
 log = structlog.get_logger(__name__)
 
@@ -67,9 +66,9 @@ def _load_esg_terms() -> list[str]:
         scoring_path = CONFIG_DIR / "scoring.yaml"
         if scoring_path.exists():
             raw = yaml.safe_load(scoring_path.read_text()) or {}
-            for cat in raw.get("category_weights", {}).keys():
+            for cat in raw.get("category_weights", {}):
                 terms.add(cat)
-    except Exception as e:
+    except (OSError, yaml.YAMLError, AttributeError, TypeError) as e:
         log.warning("gdelt_scoring_load_failed", error=str(e))
     # controversy_lexicon.yaml tiers 1,2,3
     try:
@@ -82,7 +81,7 @@ def _load_esg_terms() -> list[str]:
                 if tier and isinstance(tier, dict):
                     for t in tier.get("triggers", []):
                         terms.add(str(t))
-    except Exception as e:
+    except (OSError, yaml.YAMLError, AttributeError, TypeError) as e:
         log.warning("gdelt_lexicon_load_failed", error=str(e))
     if not terms:
         terms = {"Climate Change", "oil spill", "bribery", "fraud", "fine"}
@@ -183,7 +182,7 @@ def build_gdelt_queries(
     # log structlog warning gdelt_query_chunked with raw length and encoded length and query count
     try:
         encoded_len = len(full.encode("utf-8"))
-    except Exception:
+    except UnicodeError:
         encoded_len = len(full)
     log.warning(
         "gdelt_query_chunked",
@@ -204,10 +203,9 @@ def normalize_domain(url: str | None) -> str | None:
     try:
         host = urlparse(url).hostname or ""
         host = host.lower()
-        if host.startswith("www."):
-            host = host[4:]
+        host = host.removeprefix("www.")
         return host or None
-    except Exception:
+    except ValueError:
         return None
 
 
@@ -223,18 +221,18 @@ def parse_seendate(s: str | None) -> str | None:
         try:
             dt = datetime.strptime(s, fmt)
             # treat as UTC
-            dt = dt.replace(tzinfo=timezone.utc)
+            dt = dt.replace(tzinfo=UTC)
             return dt.isoformat().replace("+00:00", "Z")
         except ValueError:
             continue
     # fallback: try fromisoformat
     try:
-        dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
+        dt = datetime.fromisoformat(s)
         if dt.tzinfo is None:
-            dt = dt.replace(tzinfo=timezone.utc)
-        return dt.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
-    except Exception:
-        return s
+            dt = dt.replace(tzinfo=UTC)
+        return dt.astimezone(UTC).isoformat().replace("+00:00", "Z")
+    except ValueError:
+        return None
 
 
 class GdeltCollector(Collector):
@@ -244,23 +242,14 @@ class GdeltCollector(Collector):
 
     def _resolve_aliases(self, ticker: str) -> list[str]:
         """Resolve aliases from company_aliases table if available, else ticker."""
-        try:
-            db_path = Path(settings.DB_PATH)
-            if db_path.exists():
-                conn = sqlite3.connect(str(db_path))
-                conn.row_factory = sqlite3.Row
-                cur = conn.execute(
-                    "SELECT alias FROM company_aliases WHERE ticker = ?", (ticker.upper(),)
-                )
-                rows = cur.fetchall()
-                conn.close()
-                if rows:
-                    aliases = [r["alias"] for r in rows if r["alias"]]
-                    if aliases:
-                        return aliases
-        except Exception as e:
-            log.warning("gdelt_alias_resolve_failed", ticker=ticker, error=str(e))
-        return [ticker]
+        if self.conn is None:
+            return [ticker]
+        rows = self.conn.execute(
+            "SELECT alias FROM company_aliases WHERE ticker=? UNION "
+            "SELECT name FROM companies WHERE ticker=? AND name<>ticker",
+            (ticker.upper(), ticker.upper()),
+        )
+        return [row[0] for row in rows if row[0]] or [ticker]
 
     async def fetch(
         self,
@@ -272,6 +261,12 @@ class GdeltCollector(Collector):
         aliases: list[str] | None = None,
     ) -> list[RawDocument]:
         ticker = ticker.upper()
+        # A connection timeout affects the endpoint, not just one ticker.
+        if job_id and self.conn is not None and self.conn.execute(
+            "SELECT 1 FROM collection_runs WHERE job_id=? AND source='gdelt' "
+            "AND status='failed' AND error LIKE 'ConnectTimeout%' LIMIT 1", (job_id,)
+        ).fetchone():
+            raise RuntimeError("DOC unavailable after a connection timeout in this portfolio")
         # Resolve aliases: caller-provided aliases take precedence, else DB lookup
         if aliases is None:
             aliases = self._resolve_aliases(ticker)
@@ -299,23 +294,31 @@ class GdeltCollector(Collector):
             if since:
                 try:
                     # since expected as YYYY-MM-DD or ISO
-                    dt_since = datetime.fromisoformat(since.replace("Z", "+00:00"))
+                    dt_since = datetime.fromisoformat(since)
                     if dt_since.tzinfo is None:
-                        dt_since = dt_since.replace(tzinfo=timezone.utc)
+                        dt_since = dt_since.replace(tzinfo=UTC)
                     start = dt_since.strftime("%Y%m%d%H%M%S")
-                    end = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
+                    end = datetime.now(UTC).strftime("%Y%m%d%H%M%S")
                     params["startdatetime"] = start
                     params["enddatetime"] = end
                     params.pop("timespan", None)
-                except Exception:
-                    pass
+                except ValueError:
+                    log.warning("invalid_gdelt_start_date", ticker=ticker)
 
             # Sequential GET to GDELT DOC 2.1 mode=artlist&format=json with maxrecords 250
-            resp = await client.get(
-                GDELT_DOC_URL,
-                params=params,
-                force_refresh=force_refresh,
-            )
+            try:
+                resp = await client.get(
+                    GDELT_DOC_URL, params=params, force_refresh=force_refresh,
+                )
+            except httpx.HTTPError as exc:
+                # A later request can exhaust retries after earlier pillars succeeded.
+                if not docs:
+                    raise
+                rejected += 1
+                log.warning("gdelt_request_failed", ticker=ticker, reason=type(exc).__name__)
+                if isinstance(exc, httpx.HTTPStatusError) and exc.response.status_code == 429:
+                    break
+                continue
             # GDELT returns plain text for 429s and for some malformed-query 200s, so the
             # body is not always JSON. Guard the parse: a bad chunk must not discard the
             # documents an earlier chunk already returned, and must not fail the collector.
@@ -339,7 +342,10 @@ class GdeltCollector(Collector):
                 )
                 rejected += 1
                 continue
-            articles = data.get("articles") or []
+            if not isinstance(data, dict) or not isinstance(data.get("articles"), list):
+                rejected += 1
+                continue
+            articles = data["articles"]
             for art in articles:
                 title = art.get("title")
                 url = art.get("url")
@@ -349,8 +355,7 @@ class GdeltCollector(Collector):
                 if domain is None and art.get("domain"):
                     # fallback to domain field lowercased stripped www.
                     d = str(art.get("domain")).lower()
-                    if d.startswith("www."):
-                        d = d[4:]
+                    d = d.removeprefix("www.")
                     domain = d or None
 
                 published_at = parse_seendate(seendate)
@@ -390,5 +395,6 @@ class GdeltCollector(Collector):
                 f"for {ticker}; zero documents collected"
             )
         if rejected:
+            self.partial_reason = f"GDELT returned incomplete results ({rejected} rejected requests)"
             log.warning("gdelt_partial_collection", ticker=ticker, rejected=rejected, collected=len(docs))
         return docs

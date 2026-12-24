@@ -1,5 +1,6 @@
 """Public response contracts. Nullable evidence stays nullable on the wire."""
 from typing import Any, Literal
+
 from pydantic import BaseModel, ConfigDict
 
 

@@ -56,7 +56,7 @@ Queues an analysis. Returns immediately — **never blocks on NLP**.
 | `tickers` | `string[]` | ✅ | — | 1–25 items, deduped, uppercased |
 | `force_refresh` | `bool` | ✗ | `false` | Bypass the HTTP cache and re-collect |
 | `lookback_days` | `int` | ✗ | `365` | 30–730 |
-| `sources` | `string[]` | ✗ | Google RSS, EDGAR, Yahoo Finance | Also accepts `gdelt` and `sec_litigation` as explicit options. NewsAPI is disabled for v1. |
+| `sources` | `string[]` | ✗ | Google RSS, EDGAR, Yahoo Finance | Also accepts `gdelt`, `gdelt_bulk` and `sec_litigation`. A failed or partial `gdelt` search activates `google_rss` and `gdelt_bulk` once each. A valid empty response does not trigger fallback. NewsAPI is disabled for v1. |
 
 **`202 Accepted`**
 ```json

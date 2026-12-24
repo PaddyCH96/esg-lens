@@ -18,15 +18,17 @@ The dashboard, RSS sources and packaging are accepted additions to the original 
 
 ## Blocking gates
 
-- Live GDELT, SEC and Yahoo checks: domains excluded by the published network configuration.
-- SEC: real operator contact must be supplied through settings.
+- GDELT DOC search timed out on GitHub runners. Google News and GDELT bulk are configured as alternatives.
 - Benchmark: 50 comparable genuine paired ratings, with provenance and scale direction.
-- Prepared-environment snapshot publication/restoration: requires setup UI and a fresh-chat check.
+
+GitHub Actions verified clean environment recovery. Workspace snapshot restoration is optional and unverified.
 
 Authentication, public hosting, non-US/non-English coverage, fine tuning, greenwashing models and
 job cancellation remain outside v1. Synthetic diagnostics do not establish real-world model accuracy.
 
 ## Current validation record
+
+[December 24 report](validation/2026-12-24.md) covers Yahoo, RSS, SEC and fresh-runner recovery.
 
 [December 18 report](validation/2026-12-18.json): 131 tests passed; both 25-company
 live jobs completed, 39 scored / 11 insufficient; repeat inputs added no duplicate

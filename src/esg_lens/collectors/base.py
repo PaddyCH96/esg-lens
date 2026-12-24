@@ -8,7 +8,7 @@ import hashlib
 import sqlite3
 import time
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import structlog
 
@@ -40,11 +40,11 @@ class RawDocument:
     filing_type: str | None = None  # 10-K 8-K DEF 14A
     filing_section: str | None = None  # Item 1 Item 1A
     raw_json: str | None = None
-    collected_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    collected_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
 
     def __post_init__(self) -> None:
         # Validate CHECK constraints
-        if self.source not in ("gdelt", "edgar", "yfinance", "newsapi", "google_rss", "sec_litigation"):
+        if self.source not in ("gdelt", "edgar", "yfinance", "newsapi", "google_rss", "sec_litigation", "gdelt_bulk"):
             raise ValueError(f"Unknown document source {self.source!r}")
         if self.doc_type not in ("news", "filing_section", "press_release"):
             raise ValueError(f"doc_type must be news|filing_section|press_release, got {self.doc_type!r}")
@@ -89,6 +89,7 @@ class Collector(abc.ABC):
         force_refresh: bool = False,
     ) -> list[RawDocument]:
         t0 = time.monotonic()
+        self.partial_reason = None
         self.conn = conn
         self.last_run_id: int | None = None
         try:
@@ -97,15 +98,18 @@ class Collector(abc.ABC):
                 self.fetch(ticker, since, job_id=job_id, force_refresh=force_refresh),
                 timeout=settings.COLLECTOR_TIMEOUT_SECONDS,
             )
+            if self.partial_reason and not docs:
+                raise RuntimeError(self.partial_reason)
             duration_ms = int((time.monotonic() - t0) * 1000)
             # N1: n_new is NOT len(docs) — that is n_fetched again, and it made collection_runs
             # read "12 new" on a re-run that inserted zero rows. The caller owns insertion, so it
             # reports the real count via update_run_new_count(). Left NULL until it does.
             self.last_run_id = self._write_run(
-                conn, ticker, job_id, "ok", len(docs), None, None, duration_ms, since, None
+                conn, ticker, job_id, "partial" if self.partial_reason else "ok",
+                len(docs), None, self.partial_reason, duration_ms, since, None
             )
             return docs
-        except asyncio.TimeoutError:
+        except TimeoutError:
             duration_ms = int((time.monotonic() - t0) * 1000)
             err = f"collector exceeded {settings.COLLECTOR_TIMEOUT_SECONDS}s budget"
             log.error("collector_timeout", ticker=ticker, source=self.source, timeout_s=settings.COLLECTOR_TIMEOUT_SECONDS)
@@ -113,10 +117,10 @@ class Collector(abc.ABC):
                 conn, ticker, job_id, "failed", 0, 0, err, duration_ms, since, None
             )
             return []
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - provider boundary must record failures and continue
             duration_ms = int((time.monotonic() - t0) * 1000)
             log.error("collector_failed", ticker=ticker, source=self.source, error=str(e))
-            err = str(e)[:1000]
+            err = (str(e) or type(e).__name__)[:1000]
             self.last_run_id = self._write_run(
                 conn, ticker, job_id, "failed", 0, 0, err, duration_ms, since, None
             )
@@ -129,7 +133,7 @@ class Collector(abc.ABC):
         try:
             conn.execute("UPDATE collection_runs SET n_new = ? WHERE id = ?", (n_new, self.last_run_id))
             conn.commit()
-        except Exception as e:  # pragma: no cover - defensive
+        except sqlite3.Error as e:  # pragma: no cover - defensive
             log.warning("collection_run_new_count_failed", error=str(e))
 
     def _write_run(
@@ -161,12 +165,12 @@ class Collector(abc.ABC):
                 )
                 conn.commit()
                 return cur.lastrowid
-            except Exception:
+            except sqlite3.Error:
                 # Last resort: ensure commit not left in transaction
                 try:
                     conn.rollback()
-                except Exception:
-                    pass
+                except sqlite3.Error:
+                    log.exception("collection_rollback_failed", ticker=ticker)
                 log.error("collection_runs_write_failed", ticker=ticker, source=self.source, status=status)
         return None
 

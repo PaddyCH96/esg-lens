@@ -4,7 +4,7 @@ from pathlib import Path
 
 
 def test_scoring_config_version_and_hash():
-    from esg_lens.config import ScoringConfig, CONFIG_DIR
+    from esg_lens.config import CONFIG_DIR, ScoringConfig
 
     cfg = ScoringConfig(config_dir=CONFIG_DIR)
     assert cfg.version == "0.1.0"

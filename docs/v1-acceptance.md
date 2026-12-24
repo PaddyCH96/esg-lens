@@ -19,9 +19,9 @@ Status records distinguish offline assertions from live validation. Source avail
 | DATA-04 | Implemented; offline suite and code inspection support contract. | `db/schema.sql; db/engine.py; tests/unit/test_schema.py` |
 | COLL-01 | Verified offline: cache, refresh, retry, proxy routing and per-host limiter. | `collectors/; tests/integration/test_backfill.py; tests/unit/test_http_client.py` |
 | COLL-02 | Implemented; offline suite and code inspection support contract. | `collectors/; tests/integration/test_backfill.py; tests/unit/test_http_client.py` |
-| COLL-03 | Blocked live: GDELT domain excluded by published network policy; fixture contracts pass. | `collectors/; tests/integration/test_backfill.py; tests/unit/test_http_client.py` |
-| COLL-04 | Blocked live: SEC domains excluded and no real operator contact configured; fixture extraction passes. | `collectors/; tests/integration/test_backfill.py; tests/unit/test_http_client.py` |
-| COLL-05 | Blocked live: Yahoo domains excluded; fixture metadata/benchmark isolation passes. | `collectors/; tests/integration/test_backfill.py; tests/unit/test_http_client.py` |
+| COLL-03 | DOC connection timed out. Approved fallback through Google News and GDELT GKG bulk. Live archive parsed with no matching titles in the observed batch. | `collectors/; tests/integration/test_backfill.py; tests/unit/test_http_client.py` |
+| COLL-04 | [SEC through GitHub Actions](validation/2026-12-24.md#sec-rerun-with-operator-contact). Seven EDGAR documents, no matching litigation notices. Positive notice matching verified by fixture. | `collectors/; tests/integration/test_backfill.py; tests/unit/test_http_client.py` |
+| COLL-05 | Passed on GitHub Actions with yfinance 0.2.66. [Live metadata, cache hits and forced refresh](validation/2026-12-24-actions.json) for both issuers. | `collectors/; tests/integration/test_backfill.py; tests/unit/test_http_client.py` |
 | COLL-06 | Implemented; offline suite and code inspection support contract. | `collectors/; tests/integration/test_backfill.py; tests/unit/test_http_client.py` |
 | COLL-07 | Implemented; offline suite and code inspection support contract. | `collectors/; tests/integration/test_backfill.py; tests/unit/test_http_client.py` |
 | NLP-01 | Implemented; offline suite and code inspection support contract. | `nlp/pipeline.py; nlp/entity.py; tests/unit/test_completion_gates.py; tests/integration/test_release_flow.py` |
