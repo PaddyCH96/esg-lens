@@ -9,7 +9,7 @@ last_updated: "2026-12-24"
 
 The original backend is implemented, with accepted dashboard/RSS/packaging extensions.
 The original v1 release is **not complete**: external benchmark correlation and
-live GDELT and SEC verification remain blocked. Phase 1 passed using clean GitHub runners.
+live GDELT DOC access remain unavailable. Phase 1 passed using clean GitHub runners.
 
 Source of truth: [54-requirement acceptance matrix](../docs/v1-acceptance.md).
 Historical September state is preserved in `archive/STATE-2026-09.md`.
@@ -26,7 +26,7 @@ Historical September state is preserved in `archive/STATE-2026-09.md`.
 
 ## Latest validation
 
-- [December 24](../docs/validation/2026-12-24.md) recorded 143 passing tests on a clean restore, 32 local observations and 20 follow-up Actions observations. Yahoo live fetch, cache and forced refresh passed. Browser smoke checks passed on the earlier branch build.
+- [December 24](../docs/validation/2026-12-24.md) recorded 143 passing tests on a clean restore, 32 local observations and 20 follow-up Actions observations. Yahoo live fetch, cache and forced refresh passed. The SEC rerun returned seven EDGAR documents and two valid empty litigation results. Browser smoke checks passed on the earlier branch build.
 - Real CPU inference and offline restart return healthy model status.
 - Both live 25-company jobs completed: 39 companies scored, 11 had insufficient evidence.
 - The repeated AAPL/XOM analysis added no documents or signals.
@@ -36,8 +36,7 @@ Historical September state is preserved in `archive/STATE-2026-09.md`.
 ## Remaining blockers
 
 1. GDELT connections timed out on GitHub runners. The managed network excludes GDELT and SEC.
-2. SEC requires the ESG_LENS_SEC_USER_AGENT Actions secret or an allowed local connection with USER_AGENT.
-3. External correlation requires 50 attributable paired ratings. No benchmark data is available here; the new benchmark command leaves the gate incomplete.
+2. External correlation requires 50 attributable paired ratings. No benchmark data is available here; the new benchmark command leaves the gate incomplete.
 
 Managed Codex snapshot publication remains optional under the approved clean-runner recovery alternative.
 

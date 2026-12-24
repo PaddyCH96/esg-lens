@@ -247,8 +247,6 @@ that composites are comparable across sectors. Warmed processing of 50 collected
 headlines took **3.46 seconds on CPU**, below the original 10-second target.
 
 There were **zero paired external ratings**; external correlation is **unavailable**
-and the mandatory benchmark gate remains blocked. Live GDELT/SEC/Yahoo validation
-is also blocked by this environment's published domain policy; SEC additionally
-needs a real operator contact. Browser smoke checks passed without overwriting
+and the mandatory benchmark gate remains blocked. The later [December 24 validation](docs/validation/2026-12-24.md) verified SEC and Yahoo through GitHub Actions. GDELT DOC timed out. Browser smoke checks passed without overwriting
 the published recording. [Dated report](docs/validation/2026-12-18.json) includes
 company confidence, coverage, configuration hash, timings and missing data.

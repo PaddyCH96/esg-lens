@@ -36,8 +36,11 @@ async def run_checks(folder, sources):
     db = init_db(folder / "probe.db")
     with closing(get_connection(db)) as conn:
         # Seed issuer identities only. No Yahoo cache or evidence is preloaded.
-        for symbol, name in (("AAPL", "Apple Inc."), ("XOM", "Exxon Mobil Corporation")):
+        for symbol, name in (("AAPL", "Apple Inc."), ("XOM", "ExxonMobil Holdings Corporation")):
             CompanyRepo(conn).upsert(symbol, name)
+        conn.execute("INSERT INTO company_aliases(ticker,alias,alias_type) VALUES(?,?,?)",
+                     ("XOM", "Exxon Mobil", "brand"))
+        conn.commit()
         modes = [("single", [s]) for s in sources]
         modes.extend([("combined", sources), ("repeat", sources)])
         if "yfinance" in sources:
@@ -65,19 +68,23 @@ async def run_checks(folder, sources):
                         "TimeoutError", "GKG", "YFRateLimitError", "HTTPError", "JSONDecodeError",
                         "TypeError", "ConnectionError", "ProxyError", "SSLError"
                     ) if key in detail), "other" if detail else None)
-                    print("PROBE " + json.dumps(dict(row) | {
+                    extra = {}
+                    if row["source"] == "gdelt_bulk" and row["status"] == "ok":
+                        _, archive, records = get_http_client().gkg_snapshot
+                        extra = {"archive": archive, "usable_headlines": len(records)}
+                    print("PROBE " + json.dumps(dict(row) | extra | {
                         "ticker": ticker, "mode": mode, "outcome": result(row),
                         "batch_seconds": elapsed, "error_category": category,
-                        **({"bulk_error": detail[:160]} if row["source"] == "gdelt_bulk" and detail else {}),
                     }), flush=True)
         if "edgar" in sources:
-            for symbol, expected in (("AAPL", "0000320193"), ("XOM", "0000034088")):
+            # XOM moved to ExxonMobil Holdings on 2026-07-01. See the SEC validation note.
+            for symbol, expected in (("AAPL", "0000320193"), ("XOM", "0002115436")):
                 filings = conn.execute(
                     "SELECT filing_type, filing_section, raw_json FROM raw_documents "
                     "WHERE ticker=? AND source='edgar'", (symbol,)
                 ).fetchall()
-                if any(json.loads(row["raw_json"])["cik"] != expected for row in filings):
-                    raise RuntimeError("SEC issuer mismatch")
+                if not filings or any(json.loads(row["raw_json"])["cik"] != expected for row in filings):
+                    raise RuntimeError("SEC issuer mismatch or missing filings")
                 print("PROBE " + json.dumps({"ticker": symbol, "source": "edgar_identity",
                       "expected_cik": expected, "documents": len(filings),
                       "forms": sorted({r["filing_type"] for r in filings}),

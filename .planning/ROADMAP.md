@@ -29,11 +29,11 @@ The approved recovery alternative replaces the managed snapshot requirement for 
 ### 2. Verify live collectors
 
 - [x] Run AAPL and XOM individually by provider and together, repeat the batch and force a Yahoo refresh. Save the [32 observations](../docs/validation/2026-12-24.json).
-- [ ] Repeat with SEC and GDELT accessible. Record timestamps, response status, usable evidence or metadata, latency, errors and cached repeat behavior. Distinguish a successful empty response from a failure.
+- [x] Repeat with SEC and the approved Google News RSS and GDELT bulk alternatives. [Record provider results](../docs/validation/2026-12-24.md#gdelt-fallback-and-issuer-checks) and distinguish empty feeds from failures.
 - [x] Include multiple issuer aliases in Google News RSS queries and verify zero new rows on repeat.
-- [ ] Verify GDELT queries, rate limits, retries and backoff (COLL-03).
+- [x] Use Google News RSS and GDELT bulk as the approved DOC outage fallback (COLL-03). DOC rate limits, retries and backoff have fixture coverage. Live DOC query acceptance remains unverified.
 - [x] Supply a real operator contact at runtime for SEC requests only.
-- [ ] Verify EDGAR filing extraction and SEC litigation notices against the correct companies (COLL-04).
+- [x] Check SEC filing extraction and litigation RSS (COLL-04). Both litigation results were empty. A fixture verifies positive issuer matching.
 - [x] Verify Yahoo metadata, cache hits and forced refresh for both issuers with yfinance 0.2.66 and assess SEC identity fallback (COLL-05). See [runner results](../docs/validation/2026-12-24.md#updated-provider-and-recovery-results).
 - [x] Verify RSS fallback during GDELT failures, metadata freshness, source monitoring and registered subsidiary aliases. Automatic subsidiary discovery remains unsupported.
 
