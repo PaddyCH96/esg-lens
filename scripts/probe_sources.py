@@ -61,7 +61,9 @@ async def run_checks(folder, sources):
                     ).fetchone()[0] or ""
                     category = next((key for key in (
                         "429", "403", "401", "502", "503", "504", "budget", "rejected", "incomplete",
-                        "Metadata unavailable", "timed out"
+                        "Metadata unavailable", "timed out", "ConnectTimeout", "ReadTimeout",
+                        "TimeoutError", "YFRateLimitError", "HTTPError", "JSONDecodeError",
+                        "TypeError", "ConnectionError", "ProxyError", "SSLError"
                     ) if key in detail), "other" if detail else None)
                     print("PROBE " + json.dumps(dict(row) | {
                         "ticker": ticker, "mode": mode, "outcome": result(row),

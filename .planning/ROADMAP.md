@@ -2,7 +2,7 @@
 
 **Approved 21 December 2026 · Active release v1.0 · Validation in progress**
 
-**Start here.** [December 24 verification](../docs/validation/2026-12-24.md) covers offline recovery, live RSS and the blocked providers. Restore the managed snapshot in a new instance and rerun the SEC, GDELT and Yahoo checks before closing phases 1 and 2. Start the search for external ratings immediately, alongside phases 1–3. The prototype works, but the last reported run had **0 of 50 required external rating pairs**.
+**Start here.** [December 24 verification](../docs/validation/2026-12-24.md) covers offline recovery, live RSS and the blocked providers. Phase 1 passed using the approved clean GitHub runner alternative. Continue Phase 2 provider verification. Start the search for external ratings immediately, alongside phases 1–3. The prototype works, but the last reported run had **0 of 50 required external rating pairs**.
 
 This checklist tracks the approved work. The [v1 acceptance matrix](../docs/v1-acceptance.md) tracks the original 54 requirements. Keep its IDs when reporting results. The phase numbers below apply to this plan only. Earlier phase numbers, percentages and scope exclusions are archived at the end.
 
@@ -22,7 +22,9 @@ Timing depends on provider access, data rights, human review and infrastructure.
 - [x] Verify real CPU inference and two offline API starts with the cached models. Document setup and recovery in [model setup](../docs/model-setup.md).
 - [x] Verify the pinned Linux image build, Chromium checks, local Docker startup, cached offline inference and service recovery. See the [December 21 follow-up](../docs/validation/2026-12-21.md#docker-and-browser-follow-up).
 - [x] Restore the prepared dependencies and models in a clean GitHub Actions runner and verify offline API readiness.
-- [ ] Publish the prepared environment snapshot through setup and verify restoration in a fresh instance. Record versions, configuration hash and test results.
+- [x] Record [versions, configuration hash and test results](../docs/validation/2026-12-24.md#github-actions-recovery) on the fresh runner.
+
+The approved recovery alternative replaces the managed snapshot requirement for Phase 1. Codex snapshot publication and restoration remain unverified.
 
 ### 2. Verify live collectors
 

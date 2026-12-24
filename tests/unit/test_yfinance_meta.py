@@ -165,3 +165,16 @@ async def test_fresh_metadata_cache_skips_network(db_conn):
         ticker.return_value.sustainability=None
         await YFinanceMetadataProvider().fetch_yfinance_metadata('AAPL',db_conn,force_refresh=True)
         ticker.assert_called_once()
+
+
+@pytest.mark.asyncio
+async def test_metadata_failure_reports_type_without_private_details(db_conn):
+    from unittest.mock import PropertyMock
+    from esg_lens.jobs.runner import collect
+
+    with patch("yfinance.Ticker") as ticker:
+        type(ticker.return_value).info = PropertyMock(side_effect=ConnectionError("private URL"))
+        assert await collect(db_conn, "AAPL", None, ["yfinance"], None, False)
+    row = db_conn.execute("SELECT status, error FROM collection_runs WHERE source='yfinance'").fetchone()
+    assert row["status"] == "failed"
+    assert row["error"] == "ConnectionError; existing values retained"

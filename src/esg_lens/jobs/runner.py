@@ -85,9 +85,10 @@ async def collect(conn, ticker, since, sources, job_id, force_refresh):
     if "yfinance" in sources:
         started = time.monotonic()
         metadata = None
+        provider = YFinanceMetadataProvider()
         try:
             metadata = await asyncio.wait_for(
-                YFinanceMetadataProvider().fetch_yfinance_metadata(ticker, conn, force_refresh=force_refresh),
+                provider.fetch_yfinance_metadata(ticker, conn, force_refresh=force_refresh),
                 timeout=settings.COLLECTOR_TIMEOUT_SECONDS,
             )
             if metadata is None:
@@ -98,7 +99,7 @@ async def collect(conn, ticker, since, sources, job_id, force_refresh):
         with conn:
             conn.execute("INSERT INTO collection_runs(ticker,source,job_id,status,n_fetched,error,duration_ms) VALUES(?,?,?,?,?,?,?)",
                          (ticker, "yfinance", job_id, "cached" if metadata and metadata.get("cached") else "ok" if metadata else "failed",
-                          0, None if metadata else "Metadata unavailable; existing values retained",
+                          0, None if metadata else f"{getattr(provider, 'failure', 'Metadata unavailable')}; existing values retained",
                           int((time.monotonic() - started) * 1000)))
     if not CompanyRepo(conn).get(ticker):
         CompanyRepo(conn).upsert(ticker, ticker, fetched_at=utcnow().isoformat())

@@ -102,6 +102,7 @@ class YFinanceMetadataProvider:
         row and taking iloc 0 0 value if DataFrame not empty, setting external_esg_provider to yfinance
         only when value present, never feed into esg_signals.
         """
+        self.failure = "Metadata unavailable"
         ticker_up = ticker.upper()
         existing = CompanyRepo(conn).get(ticker_up)
         if existing and not force_refresh and existing['metadata_json'] and existing['fetched_at']:
@@ -124,8 +125,9 @@ class YFinanceMetadataProvider:
                     info = t.info
                     if info is None:
                         info = {}
-                except Exception:
-                    info = {}
+                except Exception as exc:
+                    self.failure = type(exc).__name__
+                    return {}, None
                 # t.sustainability DataFrame or t.get_sustainability() fallback
                 sust = None
                 try:
@@ -144,12 +146,14 @@ class YFinanceMetadataProvider:
                 except Exception:
                     sust = None
                 return info, sust
-            except Exception:
+            except Exception as exc:
+                self.failure = type(exc).__name__
                 return {}, None
 
         try:
             info, sust = await asyncio.wait_for(asyncio.to_thread(_sync_fetch), timeout=15)
         except asyncio.TimeoutError:
+            self.failure = "TimeoutError"
             log.warning("yfinance_timeout", ticker=ticker_up)
             return None
         except Exception as e:

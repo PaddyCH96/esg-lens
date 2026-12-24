@@ -120,7 +120,7 @@ class Collector(abc.ABC):
         except Exception as e:
             duration_ms = int((time.monotonic() - t0) * 1000)
             log.error("collector_failed", ticker=ticker, source=self.source, error=str(e))
-            err = str(e)[:1000]
+            err = (str(e) or type(e).__name__)[:1000]
             self.last_run_id = self._write_run(
                 conn, ticker, job_id, "failed", 0, 0, err, duration_ms, since, None
             )
