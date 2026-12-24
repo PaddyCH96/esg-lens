@@ -1,0 +1,27 @@
+name: Verify benchmark issuers
+on:
+  workflow_dispatch:
+  push:
+    branches: [phase-4/benchmark]
+    paths: [config/benchmark_extension.csv, .github/workflows/benchmark-issuers.yml]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - env:
+          USER_AGENT: ${{ secrets.ESG_LENS_SEC_USER_AGENT }}
+        run: |
+          curl -fsS --retry 3 -A "$USER_AGENT" https://www.sec.gov/files/company_tickers.json -o "$RUNNER_TEMP/issuers.json"
+          python - <<'PY'
+          import csv, json, os
+          with open(os.environ["RUNNER_TEMP"] + "/issuers.json") as f:
+              issuers = {r["ticker"]: r for r in json.load(f).values()}
+          with open("config/benchmark_extension.csv") as f:
+              for row in csv.DictReader(f):
+                  print("ISSUER", row["ticker"], json.dumps(issuers.get(row["ticker"])))
+          PY
