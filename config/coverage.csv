@@ -1,0 +1,151 @@
+ticker,sector,name,aliases
+AAPL,Technology,Apple,
+MSFT,Technology,Microsoft,
+NVDA,Technology,Nvidia,
+ADBE,Technology,Adobe,
+CRM,Technology,Salesforce,
+ORCL,Technology,Oracle,
+INTC,Technology,Intel,
+AMD,Technology,Advanced Micro Devices,AMD
+QCOM,Technology,Qualcomm,
+IBM,Technology,IBM,
+CSCO,Technology,Cisco,
+AVGO,Technology,Broadcom,
+TXN,Technology,Texas Instruments,
+MU,Technology,Micron Technology,Micron
+AMAT,Technology,Applied Materials,
+JNJ,Healthcare,Johnson & Johnson,
+UNH,Healthcare,UnitedHealth Group,UnitedHealth
+PFE,Healthcare,Pfizer,
+MRK,Healthcare,Merck & Co,Merck
+ABBV,Healthcare,AbbVie,
+LLY,Healthcare,Eli Lilly,
+AMGN,Healthcare,Amgen,
+GILD,Healthcare,Gilead Sciences,Gilead
+ABT,Healthcare,Abbott Laboratories,Abbott
+TMO,Healthcare,Thermo Fisher Scientific,
+BMY,Healthcare,Bristol Myers Squibb,
+MDT,Healthcare,Medtronic,
+CVS,Healthcare,CVS Health,CVS
+MRNA,Healthcare,Moderna,
+ISRG,Healthcare,Intuitive Surgical,
+JPM,Financial Services,JPMorgan Chase,JPMorgan
+BAC,Financial Services,Bank of America,
+GS,Financial Services,Goldman Sachs,
+MS,Financial Services,Morgan Stanley,
+C,Financial Services,Citigroup,Citi
+WFC,Financial Services,Wells Fargo,
+V,Financial Services,Visa Inc,
+MA,Financial Services,Mastercard,
+AXP,Financial Services,American Express,
+BLK,Financial Services,BlackRock,
+SCHW,Financial Services,Charles Schwab,
+USB,Financial Services,U.S. Bancorp,U.S. Bank
+PNC,Financial Services,PNC Financial Services,PNC Bank
+COF,Financial Services,Capital One,
+XOM,Energy,Exxon Mobil,ExxonMobil|Exxon
+CVX,Energy,Chevron,
+COP,Energy,ConocoPhillips,
+OXY,Energy,Occidental Petroleum,
+EOG,Energy,EOG Resources,
+SLB,Energy,SLB,Schlumberger
+HAL,Energy,Halliburton,
+VLO,Energy,Valero Energy,Valero
+MPC,Energy,Marathon Petroleum,
+PSX,Energy,Phillips 66,
+KMI,Energy,Kinder Morgan,
+WMB,Energy,Williams Companies,
+BKR,Energy,Baker Hughes,
+AMZN,Consumer Discretionary,Amazon,
+HD,Consumer Discretionary,Home Depot,
+MCD,Consumer Discretionary,McDonald's,
+NKE,Consumer Discretionary,Nike,
+SBUX,Consumer Discretionary,Starbucks,
+LOW,Consumer Discretionary,Lowe's,
+TSLA,Consumer Discretionary,Tesla,
+F,Consumer Discretionary,Ford Motor,Ford
+GM,Consumer Discretionary,General Motors,
+BKNG,Consumer Discretionary,Booking Holdings,
+ABNB,Consumer Discretionary,Airbnb,
+YUM,Consumer Discretionary,Yum Brands,
+CMG,Consumer Discretionary,Chipotle Mexican Grill,Chipotle
+MAR,Consumer Discretionary,Marriott International,Marriott
+WMT,Consumer Defensive,Walmart,
+COST,Consumer Defensive,Costco,
+KO,Consumer Defensive,Coca-Cola,
+PG,Consumer Defensive,Procter & Gamble,
+PEP,Consumer Defensive,PepsiCo,
+TGT,Consumer Defensive,Target Corporation,Target Corp
+MDLZ,Consumer Defensive,Mondelez International,Mondelez
+CL,Consumer Defensive,Colgate-Palmolive,
+KMB,Consumer Defensive,Kimberly-Clark,
+PM,Consumer Defensive,Philip Morris International,
+MO,Consumer Defensive,Altria,
+KR,Consumer Defensive,Kroger,
+GIS,Consumer Defensive,General Mills,
+CAT,Industrials,Caterpillar Inc,Caterpillar
+DE,Industrials,Deere & Company,John Deere
+BA,Industrials,Boeing,
+GE,Industrials,GE Aerospace,
+UPS,Industrials,United Parcel Service,UPS
+FDX,Industrials,FedEx,
+HON,Industrials,Honeywell,
+RTX,Industrials,RTX Corporation,RTX
+LMT,Industrials,Lockheed Martin,
+NOC,Industrials,Northrop Grumman,
+UNP,Industrials,Union Pacific,
+DAL,Industrials,Delta Air Lines,
+UAL,Industrials,United Airlines,
+WM,Industrials,Waste Management Inc,
+NEE,Utilities,NextEra Energy,
+DUK,Utilities,Duke Energy,
+SO,Utilities,Southern Company,
+AEP,Utilities,American Electric Power,
+EXC,Utilities,Exelon,
+SRE,Utilities,Sempra,
+D,Utilities,Dominion Energy,
+XEL,Utilities,Xcel Energy,
+ED,Utilities,Consolidated Edison,Con Edison
+PEG,Utilities,Public Service Enterprise Group,PSEG
+PCG,Utilities,Pacific Gas and Electric,PG&E
+EIX,Utilities,Edison International,
+AWK,Utilities,American Water Works,
+LIN,Materials,Linde plc,
+APD,Materials,Air Products and Chemicals,Air Products
+SHW,Materials,Sherwin-Williams,
+ECL,Materials,Ecolab,
+NEM,Materials,Newmont,
+FCX,Materials,Freeport-McMoRan,
+NUE,Materials,Nucor,
+STLD,Materials,Steel Dynamics,
+DD,Materials,DuPont,
+DOW,Materials,Dow Inc,
+PPG,Materials,PPG Industries,
+VMC,Materials,Vulcan Materials,
+MLM,Materials,Martin Marietta Materials,
+PLD,Real Estate,Prologis,
+AMT,Real Estate,American Tower,
+EQIX,Real Estate,Equinix,
+WELL,Real Estate,Welltower,
+SPG,Real Estate,Simon Property Group,
+O,Real Estate,Realty Income,
+DLR,Real Estate,Digital Realty,
+PSA,Real Estate,Public Storage,
+CCI,Real Estate,Crown Castle,
+HST,Real Estate,Host Hotels & Resorts,
+IRM,Real Estate,Iron Mountain,
+CBRE,Real Estate,CBRE Group,CBRE
+VICI,Real Estate,VICI Properties,
+GOOGL,Communication Services,Alphabet,Google
+META,Communication Services,Meta Platforms,Facebook
+DIS,Communication Services,Walt Disney,Disney
+NFLX,Communication Services,Netflix,
+T,Communication Services,AT&T,
+VZ,Communication Services,Verizon,
+TMUS,Communication Services,T-Mobile,
+CMCSA,Communication Services,Comcast,
+CHTR,Communication Services,Charter Communications,
+TTWO,Communication Services,Take-Two Interactive,
+LYV,Communication Services,Live Nation Entertainment,Live Nation
+FOXA,Communication Services,Fox Corporation,
+PINS,Communication Services,Pinterest,

@@ -2,7 +2,7 @@
 
 **Approved 21 December 2026 · Active release v1.0 · Validation in progress**
 
-**Start here.** [December 24 verification](../docs/validation/2026-12-24.md) covers offline recovery, live RSS, Yahoo metadata and the two blocked providers. Phase 1 passed using the approved clean GitHub runner alternative. Continue Phase 2 provider verification. Start the search for external ratings immediately, alongside phases 1–3. The prototype works, but the last reported run had **0 of 50 required external rating pairs**.
+**Start here.** Phases 1–3 are complete under the approved [clean-runner and provider alternatives](../docs/validation/2026-12-24.md). The [coverage study](../docs/validation/coverage-2026-12-24/README.md) scored 147 of 150 issuers. Phase 4 requires external ratings. VAL-02 remains open with **0 of 50 required pairs**.
 
 This checklist tracks the approved work. The [v1 acceptance matrix](../docs/v1-acceptance.md) tracks the original 54 requirements. Keep its IDs when reporting results. The phase numbers below apply to this plan only. Earlier phase numbers, percentages and scope exclusions are archived at the end.
 
@@ -39,9 +39,11 @@ The approved recovery alternative replaces the managed snapshot requirement for 
 
 ### 3. Expand coverage
 
-- [ ] Freeze a reproducible sample of 150 US-listed companies across technology, healthcare, financials, energy, consumer discretionary, consumer staples, industrials, utilities, materials, real estate, communication services.
-- [ ] Inspect the original 11 insufficient-data cases. Test longer historical windows where permitted, match companies and preserve dated evidence snapshots.
-- [ ] Report scored and missing companies by source and sector, including coverage bias. Aim for at least 120 scored initially and 85–90% coverage after improvements. Preserve null scores when evidence is insufficient.
+- [x] Freeze a reproducible sample of 150 US-listed companies across technology, healthcare, financials, energy, consumer discretionary, consumer staples, industrials, utilities, materials, real estate, communication services.
+- [x] Inspect the original 11 insufficient-data cases. Test longer historical windows where permitted, match companies and preserve dated evidence snapshots.
+- [x] Report scored and missing companies by source and sector, including coverage bias. Aim for at least 120 scored initially and 85–90% coverage after improvements. Preserve null scores when evidence is insufficient.
+
+[Study results and dated evidence](../docs/validation/coverage-2026-12-24/README.md) · 121 initial scores, 147 expanded scores, three nulls.
 
 ### 4. Benchmark against external ratings — VAL-02
 
@@ -122,6 +124,7 @@ Use focused development branches and descriptive commits. For each phase, run re
 | 2026-12-18 | [Validation report](../docs/validation/2026-12-18.json) — 131 tests passed, 39/50 companies scored, 11 insufficient, 0 external pairs. | Reproduce and extend the baseline. |
 | 2026-12-21 | Three-release roadmap approved. | Start phase 1 and external dataset assessment in parallel.
 | 2026-12-21 | [Mac audit and migration results](../docs/validation/2026-12-21.md) — 133 tests passed. | Docker recovery and browser checks passed. Verify the managed snapshot in a fresh instance. |
+| 2026-12-24 | [Phase 3 study](../docs/validation/coverage-2026-12-24/README.md) — 150 distinct SEC issuers, 11 pilot gaps revisited, 167 tests passed including offline score replay. | Phase 4 external data assessment and VAL-02. |
 
 ## Historical record
 

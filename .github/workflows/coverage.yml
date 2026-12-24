@@ -1,0 +1,28 @@
+name: Secondary coverage study
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  observe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      HF_HOME: ${{ github.workspace }}/data/models
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: bash scripts/setup_environment.sh
+      - name: Record public issuer IDs and source coverage
+        env:
+          USER_AGENT: ${{ secrets.ESG_LENS_SEC_USER_AGENT }}
+          HF_HUB_OFFLINE: '1'
+          OMP_NUM_THREADS: '2'
+        run: |
+          set -eo pipefail
+          test -n "$USER_AGENT"
+          .venv/bin/python -u -m scripts.coverage_sources | grep --line-buffered '^OBS '

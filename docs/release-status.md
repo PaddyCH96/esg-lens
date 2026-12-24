@@ -28,6 +28,11 @@ job cancellation remain outside v1. Synthetic diagnostics do not establish real-
 
 ## Current validation record
 
+The [December 24 coverage study](validation/coverage-2026-12-24/README.md) scored
+121 of 150 US-listed companies initially and 147 after additional searches.
+Only 30 had evidence for all three pillars. LIN, MLM and HST remain unscored.
+External rating validation is still open.
+
 [December 24 report](validation/2026-12-24.md) covers Yahoo, RSS, SEC and fresh-runner recovery.
 
 [December 18 report](validation/2026-12-18.json): 131 tests passed; both 25-company
