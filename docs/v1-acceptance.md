@@ -19,9 +19,9 @@ Status records distinguish offline assertions from live validation. Source avail
 | DATA-04 | Implemented; offline suite and code inspection support contract. | `db/schema.sql; db/engine.py; tests/unit/test_schema.py` |
 | COLL-01 | Verified offline: cache, refresh, retry, proxy routing and per-host limiter. | `collectors/; tests/integration/test_backfill.py; tests/unit/test_http_client.py` |
 | COLL-02 | Implemented; offline suite and code inspection support contract. | `collectors/; tests/integration/test_backfill.py; tests/unit/test_http_client.py` |
-| COLL-03 | Blocked live: GDELT domain excluded by published network policy; fixture contracts pass. | `collectors/; tests/integration/test_backfill.py; tests/unit/test_http_client.py` |
+| COLL-03 | Blocked live: GDELT connection timed out on both GitHub runners. Fixture contracts pass. | `collectors/; tests/integration/test_backfill.py; tests/unit/test_http_client.py` |
 | COLL-04 | Blocked live: SEC proxy denied requests with operator contact supplied. [Failure reporting and fixture extraction verified](validation/2026-12-24.md). | `collectors/; tests/integration/test_backfill.py; tests/unit/test_http_client.py` |
-| COLL-05 | Blocked live: Yahoo domains excluded; fixture metadata/benchmark isolation passes. | `collectors/; tests/integration/test_backfill.py; tests/unit/test_http_client.py` |
+| COLL-05 | Passed on GitHub Actions with yfinance 0.2.66. [Live metadata, cache hits and forced refresh](validation/2026-12-24-actions.json) for both issuers. | `collectors/; tests/integration/test_backfill.py; tests/unit/test_http_client.py` |
 | COLL-06 | Implemented; offline suite and code inspection support contract. | `collectors/; tests/integration/test_backfill.py; tests/unit/test_http_client.py` |
 | COLL-07 | Implemented; offline suite and code inspection support contract. | `collectors/; tests/integration/test_backfill.py; tests/unit/test_http_client.py` |
 | NLP-01 | Implemented; offline suite and code inspection support contract. | `nlp/pipeline.py; nlp/entity.py; tests/unit/test_completion_gates.py; tests/integration/test_release_flow.py` |

@@ -2,7 +2,7 @@
 
 **Approved 21 December 2026 · Active release v1.0 · Validation in progress**
 
-**Start here.** [December 24 verification](../docs/validation/2026-12-24.md) covers offline recovery, live RSS and the blocked providers. Phase 1 passed using the approved clean GitHub runner alternative. Continue Phase 2 provider verification. Start the search for external ratings immediately, alongside phases 1–3. The prototype works, but the last reported run had **0 of 50 required external rating pairs**.
+**Start here.** [December 24 verification](../docs/validation/2026-12-24.md) covers offline recovery, live RSS, Yahoo metadata and the two blocked providers. Phase 1 passed using the approved clean GitHub runner alternative. Continue Phase 2 provider verification. Start the search for external ratings immediately, alongside phases 1–3. The prototype works, but the last reported run had **0 of 50 required external rating pairs**.
 
 This checklist tracks the approved work. The [v1 acceptance matrix](../docs/v1-acceptance.md) tracks the original 54 requirements. Keep its IDs when reporting results. The phase numbers below apply to this plan only. Earlier phase numbers, percentages and scope exclusions are archived at the end.
 
@@ -29,13 +29,13 @@ The approved recovery alternative replaces the managed snapshot requirement for 
 ### 2. Verify live collectors
 
 - [x] Run AAPL and XOM individually by provider and together, repeat the batch and force a Yahoo refresh. Save the [32 observations](../docs/validation/2026-12-24.json).
-- [ ] Repeat with the provider hosts allowed. Record timestamps, response status, usable evidence or metadata, latency, errors and cached repeat behavior. Distinguish a successful empty response from a failure.
+- [ ] Repeat with SEC and GDELT accessible. Record timestamps, response status, usable evidence or metadata, latency, errors and cached repeat behavior. Distinguish a successful empty response from a failure.
 - [x] Include multiple issuer aliases in Google News RSS queries and verify zero new rows on repeat.
 - [ ] Verify GDELT queries, rate limits, retries and backoff (COLL-03).
 - [x] Supply a real operator contact at runtime for SEC requests only.
 - [ ] Verify EDGAR filing extraction and SEC litigation notices against the correct companies (COLL-04).
-- [ ] Diagnose Yahoo Finance metadata failures, test cache and forced refresh behavior, and assess alternative providers (COLL-05).
-- [ ] Test provider fallback, freshness indicators, source monitoring, aliases and subsidiaries. Document remaining restrictions. Leave blocked live checks open until verified.
+- [x] Verify Yahoo metadata, cache hits and forced refresh for both issuers with yfinance 0.2.66 and assess SEC identity fallback (COLL-05). See [runner results](../docs/validation/2026-12-24.md#updated-provider-and-recovery-results).
+- [x] Verify RSS fallback during GDELT failures, metadata freshness, source monitoring and registered subsidiary aliases. Automatic subsidiary discovery remains unsupported.
 
 ### 3. Expand coverage
 
