@@ -16,7 +16,7 @@ The recording exercises the running FastAPI application with live Google News RS
 CPU inference. It shows portfolio analysis, company scores, missing evidence, source documents,
 methodology, JSON export, and refresh recovery. Source availability and scores change over time.
 
-Current validation: **131 offline tests passed**, with real CPU inference, an offline model restart, browser smoke checks, and a completed 50-company live analysis. **Original v1 completion remains blocked** on external-rating validation and the remaining source checks. See the [acceptance matrix](docs/v1-acceptance.md) and [dated results](docs/validation/2026-12-18.json).
+[External benchmark](docs/validation/benchmark-2026-12-24/README.md) · **68 matched companies, Spearman ρ = 0.097** against the World Benchmarking Alliance 2026 Nature Benchmark. The 95% bootstrap interval (−0.173 to 0.348) includes zero. Agreement was weak. The [six charts](docs/validation/benchmark-2026-12-24/charts.svg) show sector differences and outliers. Real-evidence NLP evaluation is next.
 
 The earlier published release passed 111 tests, browser checks, a Docker build and container smoke test in [this CI run](https://github.com/PaddyCH96/esg-lens/actions/runs/42389099398).
 
@@ -114,7 +114,7 @@ The worked scoring fixture and API flow tests run with recorded documents or stu
 The [December 24 coverage study](docs/validation/coverage-2026-12-24/README.md) scored
 121 of 150 US-listed companies initially and 147 after additional searches.
 Only 30 had evidence for all three pillars. LIN, MLM and HST remain unscored.
-External rating validation is still open.
+The separate external comparison is reported above.
 
 A clean Linux checkout on November 7, 2026 passed **105 tests** and ran the API with the real
 CPU models. Google News RSS returned evidence for both tickers. Yahoo Finance metadata requests
@@ -222,19 +222,30 @@ NO_PROXY and CA trust through both the cache and refresh paths. News duplicates
 remain stored with `included=false` and `exclusion_reason=duplicate`; conservative
 near-duplicate matching and fuzzy organization matching use versioned YAML gates.
 
-External benchmark correlation remains a mandatory completion gate. It requires
-50 paired scores from real, attributable ratings; missing ratings do not become
-zeros or synthetic substitutes. A ratings CSV must provide
-`ticker,score,provider,as_of,higher_is_better,source_url`. Run:
+### External benchmark
+
+VAL-02 requires 50 genuine pairs and a defined Spearman coefficient. The
+[held-out comparison](docs/validation/benchmark-2026-12-24/README.md) meets
+that requirement with 33 original and 35 additional companies. The WBA
+Nature Benchmark focuses on nature, governance and social performance.
+See [source attribution](docs/benchmark-sources.md) and [evaluation rules](docs/benchmark-protocol.md).
+
+Replay offline with `python -m scripts.benchmark_replay`. For a different
+database, supply an explicit configuration hash and a CSV with
+`ticker,score,provider,as_of,higher_is_better,source_url`. Optional columns
+`cik,issuer,scale` support issuer and scale checks. Verify mappings and
+publication rights before import. Use `--continuous` only for interval scales.
 
 ```sh
-python -m scripts.benchmark --ratings /path/to/real-ratings.csv --output benchmark.json
+python -m scripts.benchmark --ratings /path/to/real-ratings.csv --config-hash YOUR_HASH --output benchmark.json
 ```
 
-Each report uses one provider and scale direction, retains observation dates and
-company confidence, and aligns lower-is-better ratings before computing Spearman
-correlation. Insufficient or constant samples return no valid correlation and a
-nonzero exit status. Benchmark input never modifies scoring data.
+The database is opened read-only. The most recent selected window per ticker
+must have a valid score. Ratings dated after its UTC end date or more than
+365 days earlier are excluded. A single provider and direction are required.
+Below 50 matches, any coefficient is exploratory and the command exits nonzero.
+A constant sample has no defined rank correlation. Reports include exclusions,
+paired values and an SVG comparison when at least two pairs exist.
 
 ### Completion validation — December 18, 2026 (UTC)
 
@@ -251,7 +262,6 @@ movement was **3.71 points**. This is a weight-stability diagnostic, not evidenc
 that composites are comparable across sectors. Warmed processing of 50 collected
 headlines took **3.46 seconds on CPU**, below the original 10-second target.
 
-There were **zero paired external ratings**; external correlation is **unavailable**
-and the mandatory benchmark gate remains blocked. The later [December 24 validation](docs/validation/2026-12-24.md) verified SEC and Yahoo through GitHub Actions. GDELT DOC timed out. Browser smoke checks passed without overwriting
+There were **zero paired external ratings**; external correlation was unavailable in that pilot. The later [December 24 validation](docs/validation/2026-12-24.md) verified SEC and Yahoo through GitHub Actions. GDELT DOC timed out. Browser smoke checks passed without overwriting
 the published recording. [Dated report](docs/validation/2026-12-18.json) includes
 company confidence, coverage, configuration hash, timings and missing data.

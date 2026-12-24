@@ -2,7 +2,7 @@
 
 **Approved 21 December 2026 · Active release v1.0 · Validation in progress**
 
-**Start here.** Phases 1–3 are complete under the approved [clean-runner and provider alternatives](../docs/validation/2026-12-24.md). The [coverage study](../docs/validation/coverage-2026-12-24/README.md) scored 147 of 150 issuers. Phase 4 requires external ratings. VAL-02 remains open with **0 of 50 required pairs**.
+**Start here.** Phases 1–4 are complete under the approved [clean-runner and provider alternatives](../docs/validation/2026-12-24.md). The [coverage study](../docs/validation/coverage-2026-12-24/README.md) scored 147 of 150 issuers. [Phase 4](../docs/validation/benchmark-2026-12-24/README.md) measured weak agreement with WBA Nature (68 pairs, Spearman 0.097). Next is Phase 5, real-evidence NLP evaluation.
 
 This checklist tracks the approved work. The [v1 acceptance matrix](../docs/v1-acceptance.md) tracks the original 54 requirements. Keep its IDs when reporting results. The phase numbers below apply to this plan only. Earlier phase numbers, percentages and scope exclusions are archived at the end.
 
@@ -47,11 +47,13 @@ The approved recovery alternative replaces the managed snapshot requirement for 
 
 ### 4. Benchmark against external ratings — VAL-02
 
-- [ ] Assess Sustainalytics, MSCI, LSEG/Refinitiv, S&P Global, Bloomberg and open academic datasets. Document provenance, licensing, observation dates, scale direction and company identifiers. Prioritize freely usable, attributable ratings.
-- [ ] Extend [the benchmark script](../scripts/benchmark.py) to select a scoring configuration explicitly, enforce a documented date alignment rule and validate company mappings. Retain the input fields `ticker,score,provider,as_of,higher_is_better,source_url`.
-- [ ] Freeze evaluation rules and the held-out sample before tuning. Use one provider and comparable scale per report. Keep external ratings out of scoring. Exclude and explain unmatched or stale observations.
-- [ ] Require **at least 50 genuine matched pairs and a defined Spearman correlation**. Never substitute synthetic ratings or zeros. Report weak agreement honestly. If data is unavailable, publish the shortfall and keep VAL-02 open.
-- [ ] Automate Kendall’s tau, Pearson where appropriate, bootstrap intervals, sector breakdowns, sensitivity analysis and outlier review. Include scatter, sector correlation, disagreement, score distribution, confidence versus disagreement and top/bottom comparison charts.
+- [x] Assess Sustainalytics, MSCI, LSEG/Refinitiv, S&P Global, Bloomberg and open academic datasets. Document provenance, licensing, observation dates, scale direction and company identifiers. Prioritize freely usable, attributable ratings.
+- [x] Extend [the benchmark script](../scripts/benchmark.py) to select a scoring configuration explicitly, enforce a documented date alignment rule and validate company mappings. Retain the input fields `ticker,score,provider,as_of,higher_is_better,source_url`.
+- [x] Freeze evaluation rules and the held-out sample before tuning. Use one provider and comparable scale per report. Keep external ratings out of scoring. Exclude and explain unmatched or stale observations.
+- [x] Require **at least 50 genuine matched pairs and a defined Spearman correlation**. Never substitute synthetic ratings or zeros. Report weak agreement honestly. If data is unavailable, publish the shortfall and keep VAL-02 open.
+- [x] Automate Kendall’s tau, Pearson where appropriate, bootstrap intervals, sector breakdowns, sensitivity analysis and outlier review. Include scatter, sector correlation, disagreement, score distribution, confidence versus disagreement and top/bottom comparison charts.
+
+[Evaluation rules](../docs/benchmark-protocol.md) · [Sources](../docs/benchmark-sources.md) · [Results and charts](../docs/validation/benchmark-2026-12-24/README.md)
 
 ### 5. Evaluate NLP on real evidence
 
@@ -125,6 +127,7 @@ Use focused development branches and descriptive commits. For each phase, run re
 | 2026-12-21 | Three-release roadmap approved. | Start phase 1 and external dataset assessment in parallel.
 | 2026-12-21 | [Mac audit and migration results](../docs/validation/2026-12-21.md) — 133 tests passed. | Docker recovery and browser checks passed. Verify the managed snapshot in a fresh instance. |
 | 2026-12-24 | [Phase 3 study](../docs/validation/coverage-2026-12-24/README.md) — 150 distinct SEC issuers, 11 pilot gaps revisited, 167 tests passed including offline score replay. | Phase 4 external data assessment and VAL-02. |
+| 2026-12-24 | [Phase 4](../docs/validation/benchmark-2026-12-24/README.md) — VAL-02 met with 68 pairs. Spearman 0.097, 95% interval −0.173 to 0.348. | Phase 5 headline and filing annotation. |
 
 ## Historical record
 

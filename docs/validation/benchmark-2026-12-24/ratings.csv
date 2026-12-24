@@ -1,0 +1,76 @@
+ticker,score,provider,as_of,higher_is_better,source_url,cik,issuer,scale
+AA,25.4,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0001675149,Alcoa,0-100
+ABBV,16.7,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0001551152,AbbVie,0-100
+ACI,10.9,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0001646972,Albertsons Companies,0-100
+ADM,27.3,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0000007084,ADM,0-100
+AEO,11.9,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0000919012,American Eagle Outfitters,0-100
+ALB,23.8,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0000915913,Albemarle Corporation,0-100
+AMCR,20.6,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0001748790,Amcor,0-100
+AMGN,14.9,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0000318154,Amgen,0-100
+ANF,16.4,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0001018840,Abercrombie & Fitch,0-100
+APD,20.0,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0000002969,Air Products and Chemicals,0-100
+ARCO,15.7,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0001508478,Arcos Dorados,0-100
+ARMK,14.7,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0001584509,Aramark,0-100
+AU,25.2,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0001973832,AngloGold Ashanti,0-100
+AVY,19.7,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0000008818,Avery Dennison Corporation,0-100
+AZN,22.2,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0000901832,AstraZeneca,0-100
+B,29.0,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0000756894,Barrick Gold,0-100
+BALL,19.7,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0000009389,Ball Corporation,0-100
+BAX,18.7,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0000010456,Baxter International,0-100
+BCC,5.2,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0001328581,Boise Cascade Company,0-100
+BF-B,7.8,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0000014693,Brown-Forman,0-100
+BG,19.9,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0001996862,Bunge,0-100
+BGS,9.6,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0001278027,B&G Foods,0-100
+BHC,7.3,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0000885590,Bausch Health,0-100
+BHP,28.2,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0000811809,BHP,0-100
+BIIB,16.0,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0000875045,Biogen,0-100
+BLDR,7.7,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0001316835,Builders FirstSource,0-100
+BLMN,13.4,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0001546417,Bloomin' Brands,0-100
+BMY,16.0,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0000014272,Bristol Myers Squibb,0-100
+BUD,16.5,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0001668717,Anheuser-Busch InBev,0-100
+CAG,10.9,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0000023217,Conagra Brands,0-100
+CCL,16.0,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0000815097,Carnival Corporation,0-100
+CE,17.9,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0001306830,Celanese,0-100
+CF,25.6,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0001324404,CF Industries,0-100
+CL,19.5,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0000021665,Colgate-Palmolive,0-100
+CMG,16.4,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0001058090,Chipotle Mexican Grill,0-100
+COLM,7.6,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0001050797,Columbia Sportswear,0-100
+COST,10.4,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0000909832,Costco,0-100
+COTY,18.5,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0001024305,Coty,0-100
+CPB,15.3,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0000016732,Campbell's,0-100
+CPRI,17.3,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0001530721,Capri Holdings,0-100
+CRI,16.1,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0001060822,Carter's,0-100
+CTVA,14.2,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0001755672,Corteva,0-100
+CX,27.5,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0001076378,Cemex,0-100
+DD,21.9,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0001666700,DuPont,0-100
+DOW,25.9,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0001751788,DOW,0-100
+EAT,8.7,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0000703351,Brinker International,0-100
+FCX,33.1,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0000831259,Freeport-McMoRan,0-100
+GILD,15.0,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0000882095,Gilead Sciences,0-100
+GIS,23.1,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0000040704,General Mills,0-100
+JNJ,25.1,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0000200406,Johnson & Johnson,0-100
+KMB,22.0,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0000055785,Kimberly-Clark,0-100
+KO,10.1,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0000021344,Coca-Cola Company,0-100
+KR,25.3,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0000056873,Kroger,0-100
+LIN,24.3,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0001707925,Linde,0-100
+LLY,13.6,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0000059478,Eli Lilly and Company,0-100
+MCD,16.3,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0000063908,McDonald's,0-100
+MDLZ,32.6,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0001103982,Mondelez International,0-100
+MLM,12.5,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0000916076,Martin Marietta,0-100
+MMM,20.8,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0000066740,3M,0-100
+MRK,26.8,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0000310158,Merck & Co,0-100
+MRNA,13.4,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0001682852,Moderna,0-100
+MT,25.7,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0001243429,ArcelorMittal,0-100
+NEM,39.5,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0001164727,Newmont,0-100
+NKE,15.3,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0000320187,Nike,0-100
+NUE,13.5,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0000073309,Nucor,0-100
+PEP,15.7,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0000077476,PepsiCo,0-100
+PFE,14.0,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0000078003,Pfizer,0-100
+PG,14.1,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0000080424,Procter & Gamble,0-100
+PPG,18.8,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0000079879,PPG Industries,0-100
+SBUX,18.4,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0000829224,Starbucks,0-100
+SHW,21.7,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0000089800,Sherwin-Williams,0-100
+STLD,13.2,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0001022671,Steel Dynamics,0-100
+STZ,8.4,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0000016918,Constellation Brands,0-100
+WMT,13.4,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0000104169,Walmart,0-100
+YUM,16.9,WBA Nature Benchmark 2026,2026-01-13,true,https://www.worldbenchmarkingalliance.org/benchmark/nature-benchmark,0001041061,Yum! Brands,0-100

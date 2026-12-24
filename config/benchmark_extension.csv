@@ -1,0 +1,41 @@
+ticker,sector,name,aliases,cik,sec_name
+MMM,Industrials,3M,3M Company,0000066740,3M CO
+ANF,Consumer Discretionary,Abercrombie & Fitch,Abercrombie,0001018840,ABERCROMBIE & FITCH CO /DE/
+ADM,Consumer Defensive,ADM,Archer Daniels Midland,0000007084,Archer-Daniels-Midland Co
+ALB,Materials,Albemarle Corporation,Albemarle,0000915913,ALBEMARLE CORP
+ACI,Consumer Defensive,Albertsons Companies,Albertsons,0001646972,"Albertsons Companies, Inc."
+AA,Materials,Alcoa,,0001675149,Alcoa Corp
+AMCR,Materials,Amcor,,0001748790,Amcor plc
+AEO,Consumer Discretionary,American Eagle Outfitters,American Eagle,0000919012,AMERICAN EAGLE OUTFITTERS INC
+AU,Materials,AngloGold Ashanti,AngloGold,0001973832,AngloGold Ashanti PLC
+BUD,Consumer Defensive,Anheuser-Busch InBev,AB InBev|Anheuser-Busch,0001668717,Anheuser-Busch InBev SA/NV
+ARMK,Consumer Discretionary,Aramark,,0001584509,Aramark
+MT,Materials,ArcelorMittal,,0001243429,ArcelorMittal
+ARCO,Consumer Discretionary,Arcos Dorados,,0001508478,Arcos Dorados Holdings Inc.
+AZN,Healthcare,AstraZeneca,,0000901832,ASTRAZENECA PLC
+AVY,Materials,Avery Dennison Corporation,Avery Dennison,0000008818,Avery Dennison Corp
+BGS,Consumer Defensive,B&G Foods,,0001278027,"B&G Foods, Inc."
+BALL,Materials,Ball Corporation,Ball Corp,0000009389,BALL Corp
+B,Materials,Barrick Gold,Barrick Mining|Barrick,0000756894,BARRICK MINING CORP
+BHC,Healthcare,Bausch Health,,0000885590,Bausch Health Companies Inc.
+BAX,Healthcare,Baxter International,,0000010456,BAXTER INTERNATIONAL INC
+BHP,Materials,BHP,BHP Group,0000811809,BHP Group Ltd
+BIIB,Healthcare,Biogen,,0000875045,BIOGEN INC.
+BLMN,Consumer Discretionary,Bloomin' Brands,,0001546417,"Bloomin' Brands, Inc."
+BCC,Materials,Boise Cascade Company,Boise Cascade,0001328581,BOISE CASCADE Co
+EAT,Consumer Discretionary,Brinker International,,0000703351,"BRINKER INTERNATIONAL, INC"
+BF-B,Consumer Defensive,Brown-Forman,,0000014693,BROWN FORMAN CORP
+BLDR,Industrials,Builders FirstSource,,0001316835,"Builders FirstSource, Inc."
+BG,Consumer Defensive,Bunge,Bunge Global,0001996862,Bunge Global SA
+CPB,Consumer Defensive,Campbell's,Campbell Soup|Campbell's Company,0000016732,CAMPBELL'S Co
+CPRI,Consumer Discretionary,Capri Holdings,,0001530721,Capri Holdings Ltd
+CCL,Consumer Discretionary,Carnival Corporation,Carnival Cruise|Carnival Corp,0000815097,Carnival Corp Ltd.
+CRI,Consumer Discretionary,Carter's,,0001060822,CARTERS INC
+CE,Materials,Celanese,,0001306830,Celanese Corp
+CX,Materials,Cemex,,0001076378,CEMEX SAB DE CV
+CF,Materials,CF Industries,,0001324404,"CF Industries Holdings, Inc."
+COLM,Consumer Discretionary,Columbia Sportswear,,0001050797,COLUMBIA SPORTSWEAR CO
+CAG,Consumer Defensive,Conagra Brands,Conagra,0000023217,CONAGRA BRANDS INC.
+STZ,Consumer Defensive,Constellation Brands,,0000016918,"CONSTELLATION BRANDS, INC."
+CTVA,Materials,Corteva,,0001755672,"Corteva, Inc."
+COTY,Consumer Defensive,Coty,,0001024305,COTY INC.
