@@ -37,10 +37,14 @@ const assert=require('node:assert/strict');
  await page.setViewportSize({width:1440,height:1000});
  await page.locator('#tickers').fill('$$');await page.getByRole('button',{name:'Analyse portfolio'}).click();await page.getByText(/Use valid company tickers/).waitFor();
  await page.locator('#tickers').fill('AAPL, XOM');
+ // Interrupt the first status request so even an instant job is pending in
+ // the browser. The app must persist its own URL and recover after reload.
+ await page.route(/\/api\/v1\/portfolio\/[a-f0-9-]+$/, route=>route.abort(), {times:1});
  const queuedResponse=page.waitForResponse(r=>r.url().endsWith('/portfolio/analyze')&&r.request().method()==='POST');
  await page.getByRole('button',{name:'Analyse portfolio'}).click();
  const queued=await (await queuedResponse).json();
- await page.evaluate(url=>sessionStorage.setItem('esg-job',url),queued.links.status);
+ await page.getByText(/Refresh to retry monitoring/).waitFor();
+ assert.equal(await page.evaluate(()=>sessionStorage.getItem('esg-job')),queued.links.status);
  await page.reload();await page.locator('#portfolio button').first().waitFor({timeout:240000});await page.locator('#detail').waitFor();
  await page.locator('#workspace').scrollIntoViewIfNeeded();await page.waitForTimeout(1500);
  assert.deepEqual(errors,[],'Browser JavaScript errors');
