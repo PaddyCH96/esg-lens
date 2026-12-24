@@ -21,7 +21,7 @@ The dashboard, RSS sources and packaging are accepted additions to the original 
 - GDELT DOC search timed out on GitHub runners. Google News and GDELT bulk are configured as alternatives.
 - Benchmark: 50 comparable genuine paired ratings, with provenance and scale direction.
 
-GitHub Actions verified clean environment recovery. Codex snapshot restoration is optional and unverified.
+GitHub Actions verified clean environment recovery. Workspace snapshot restoration is optional and unverified.
 
 Authentication, public hosting, non-US/non-English coverage, fine tuning, greenwashing models and
 job cancellation remain outside v1. Synthetic diagnostics do not establish real-world model accuracy.

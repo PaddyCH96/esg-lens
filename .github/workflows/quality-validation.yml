@@ -3,7 +3,7 @@ name: Model and provider validation
 on:
   workflow_dispatch:
   push:
-    branches: [codex/esg-validation-reliability]
+    branches: [archive/esg-validation-reliability]
     paths-ignore: ['docs/demo/**']
 
 permissions:

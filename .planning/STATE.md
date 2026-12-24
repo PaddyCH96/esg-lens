@@ -38,6 +38,6 @@ Historical September state is preserved in `archive/STATE-2026-09.md`.
 1. GDELT connections timed out on GitHub runners. The managed network excludes GDELT and SEC.
 2. External correlation requires 50 attributable paired ratings. No benchmark data is available here; the new benchmark command leaves the gate incomplete.
 
-Managed Codex snapshot publication remains optional under the approved clean-runner recovery alternative.
+Managed workspace snapshot publication remains optional under the approved clean-runner recovery alternative.
 
 Continue independent fixes while blocked. Do not mark Phase 5 complete or claim external model validation from synthetic examples.

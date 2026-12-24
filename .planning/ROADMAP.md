@@ -24,7 +24,7 @@ Timing depends on provider access, data rights, human review and infrastructure.
 - [x] Restore the prepared dependencies and models in a clean GitHub Actions runner and verify offline API readiness.
 - [x] Record [versions, configuration hash and test results](../docs/validation/2026-12-24.md#github-actions-recovery) on the fresh runner.
 
-The approved recovery alternative replaces the managed snapshot requirement for Phase 1. Codex snapshot publication and restoration remain unverified.
+The approved recovery alternative replaces the managed snapshot requirement for Phase 1. Workspace snapshot publication and restoration remain unverified.
 
 ### 2. Verify live collectors
 
