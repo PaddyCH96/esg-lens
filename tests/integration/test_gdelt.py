@@ -1,15 +1,15 @@
 """Integration tests for GdeltCollector — respx mocked GDELT, domain/seendate/content_hash/chunk dedup."""
 
-import json
 import hashlib
+import json
+from pathlib import Path
 
 import httpx
 import pytest
 import respx
-from pathlib import Path
 
-from esg_lens.collectors.gdelt import GdeltCollector, normalize_domain, parse_seendate
 from esg_lens.collectors.base import content_hash
+from esg_lens.collectors.gdelt import GdeltCollector, normalize_domain, parse_seendate
 
 
 @pytest.fixture()
@@ -26,7 +26,6 @@ async def test_gdelt_fetch_normalizes_domain_seendate_content_hash(gdelt_sample,
         return_value=httpx.Response(200, json=gdelt_sample)
     )
     # Use tmp_path for cache isolation
-    from esg_lens.collectors.http import AsyncHttpClient, get_http_client
 
     # Ensure collector uses fresh client with tmp storage to avoid cross-test pollution
     # Patch get_http_client to use tmp storage is not required — respx intercepts regardless
@@ -95,8 +94,9 @@ async def test_gdelt_cross_pillar_queries_merge_and_dedup_on_content_hash(gdelt_
 async def test_gdelt_queries_stay_within_length_budget():
     """The defect that failed Phase 1: a 913-character query GDELT answered with
     "Your query was too short or too long." Every generated query must stay under budget."""
-    import yaml
     from pathlib import Path
+
+    import yaml
 
     from esg_lens.collectors.gdelt import build_theme_queries
 
@@ -153,6 +153,7 @@ async def test_gdelt_fetch_without_aliases_uses_ticker_fallback(tmp_path):
     docs = await col.fetch("TEST", since=None, force_refresh=True)
     # When aliases empty, build_gdelt_queries should still produce a query (bundle only) and fetch succeeds
     assert len(docs) == 1
+    assert route.called
     assert docs[0].ticker == "TEST"
     assert docs[0].content_hash is not None
 

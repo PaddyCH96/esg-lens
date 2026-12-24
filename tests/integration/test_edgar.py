@@ -2,36 +2,29 @@
 
 import json
 from pathlib import Path
-from unittest.mock import patch
 
 import httpx
 import pytest
 import respx
 
-from esg_lens.collectors.edgar import EdgarCollector, split_10k_items
+from esg_lens.collectors.edgar import EdgarCollector
 
 
 @pytest.fixture
 def edgar_company_tickers():
-    p = Path("tests/fixtures/edgar_company_tickers.json")
-    if not p.exists():
-        p = Path("/Users/paddykadamuthuri/projects/esg-lens/tests/fixtures/edgar_company_tickers.json")
+    p = Path(__file__).resolve().parents[1] / "fixtures" / "edgar_company_tickers.json"
     return json.loads(p.read_text())
 
 
 @pytest.fixture
 def edgar_submissions():
-    p = Path("tests/fixtures/edgar_submissions_AAPL.json")
-    if not p.exists():
-        p = Path("/Users/paddykadamuthuri/projects/esg-lens/tests/fixtures/edgar_submissions_AAPL.json")
+    p = Path(__file__).resolve().parents[1] / "fixtures" / "edgar_submissions_AAPL.json"
     return json.loads(p.read_text())
 
 
 @pytest.fixture
 def edgar_html():
-    p = Path("tests/fixtures/edgar_10k_item1_excerpt.html")
-    if not p.exists():
-        p = Path("/Users/paddykadamuthuri/projects/esg-lens/tests/fixtures/edgar_10k_item1_excerpt.html")
+    p = Path(__file__).resolve().parents[1] / "fixtures" / "edgar_10k_item1_excerpt.html"
     return p.read_text()
 
 
@@ -39,12 +32,6 @@ def edgar_html():
 @pytest.mark.asyncio
 async def test_edgar_fetch_returns_item1_and_1a_with_respx_mock(edgar_company_tickers, edgar_submissions, edgar_html, tmp_path):
     """Mock SEC company_tickers, submissions, and filing HTML, assert EdgarCollector returns Item 1 and Item 1A rows."""
-    # Patch cache dir to tmp_path to isolate 7d cache
-    import esg_lens.config as cfg
-
-    original_cache = cfg.settings.CACHE_DIR
-    cfg.settings.CACHE_DIR = str(tmp_path / "cache")
-    # Also need to reset cache path in collector - it reads settings.CACHE_DIR dynamically, so okay
     # Mock company_tickers.json
     respx.get("https://www.sec.gov/files/company_tickers.json").mock(
         return_value=httpx.Response(200, json=edgar_company_tickers)
@@ -86,8 +73,6 @@ async def test_edgar_fetch_returns_item1_and_1a_with_respx_mock(edgar_company_ti
     item1_docs = [d for d in docs if d.filing_section == "Item 1"]
     assert any("Apple Inc." in (d.body or "") for d in item1_docs)
 
-    # Restore
-    cfg.settings.CACHE_DIR = original_cache
 
 
 @respx.mock
@@ -96,8 +81,6 @@ async def test_edgar_cik_cache_and_hishel_second_call(edgar_company_tickers, edg
     """Second call should use CIK cache (file) and hishel cache (http) — no extra network or cached."""
     import esg_lens.config as cfg
 
-    orig_cache = cfg.settings.CACHE_DIR
-    cfg.settings.CACHE_DIR = str(tmp_path / "cache2")
 
     # First call mocks
     r1 = respx.get("https://www.sec.gov/files/company_tickers.json").mock(
@@ -112,6 +95,7 @@ async def test_edgar_cik_cache_and_hishel_second_call(edgar_company_tickers, edg
 
     col = EdgarCollector()
     docs1 = await col.fetch("AAPL", force_refresh=True)
+    assert r1.called and r2.called and r3.called
     assert len(docs1) >= 2
 
     # Second call without force_refresh — should hit cache (either file cache or hishel)
@@ -121,22 +105,18 @@ async def test_edgar_cik_cache_and_hishel_second_call(edgar_company_tickers, edg
     # At least should return same Item sections
     assert any(d.filing_section == "Item 1" for d in docs2)
     assert any(d.filing_section == "Item 1A" for d in docs2)
-    # If hishel cached, filing fetches may be 0 on second call; just ensure not error and returns docs
+    assert r1.call_count == 1
     # CIK file cache should exist
     cache_file = Path(cfg.settings.CACHE_DIR) / "company_tickers.json"
     assert cache_file.exists()
 
-    cfg.settings.CACHE_DIR = orig_cache
 
 
 @respx.mock
 @pytest.mark.asyncio
 async def test_edgar_handles_404_gracefully(edgar_company_tickers, edgar_submissions, tmp_path):
     """Collector handles 404 filing fetch gracefully and returns remaining docs."""
-    import esg_lens.config as cfg
 
-    orig = cfg.settings.CACHE_DIR
-    cfg.settings.CACHE_DIR = str(tmp_path / "cache3")
 
     respx.get("https://www.sec.gov/files/company_tickers.json").mock(
         return_value=httpx.Response(200, json=edgar_company_tickers)
@@ -154,7 +134,6 @@ async def test_edgar_handles_404_gracefully(edgar_company_tickers, edgar_submiss
     # All filings 404, so should return 0 but not raise
     assert docs == []
 
-    cfg.settings.CACHE_DIR = orig
 
 
 def test_edgar_file_contains_required_strings():
@@ -183,8 +162,8 @@ def test_edgar_file_contains_required_strings():
 async def test_edgar_failed_requests_are_not_empty_feeds(
     stage, db_conn, tmp_path, monkeypatch, edgar_company_tickers, edgar_submissions
 ):
-    from esg_lens.config import settings
     from esg_lens.collectors import edgar
+    from esg_lens.config import settings
 
     monkeypatch.setattr(settings, "CACHE_DIR", str(tmp_path))
     async def get(url, **kwargs):

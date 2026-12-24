@@ -8,7 +8,7 @@ import hashlib
 import sqlite3
 import time
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import structlog
 
@@ -40,7 +40,7 @@ class RawDocument:
     filing_type: str | None = None  # 10-K 8-K DEF 14A
     filing_section: str | None = None  # Item 1 Item 1A
     raw_json: str | None = None
-    collected_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    collected_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
 
     def __post_init__(self) -> None:
         # Validate CHECK constraints
@@ -109,7 +109,7 @@ class Collector(abc.ABC):
                 len(docs), None, self.partial_reason, duration_ms, since, None
             )
             return docs
-        except asyncio.TimeoutError:
+        except TimeoutError:
             duration_ms = int((time.monotonic() - t0) * 1000)
             err = f"collector exceeded {settings.COLLECTOR_TIMEOUT_SECONDS}s budget"
             log.error("collector_timeout", ticker=ticker, source=self.source, timeout_s=settings.COLLECTOR_TIMEOUT_SECONDS)
@@ -117,7 +117,7 @@ class Collector(abc.ABC):
                 conn, ticker, job_id, "failed", 0, 0, err, duration_ms, since, None
             )
             return []
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - provider boundary must record failures and continue
             duration_ms = int((time.monotonic() - t0) * 1000)
             log.error("collector_failed", ticker=ticker, source=self.source, error=str(e))
             err = (str(e) or type(e).__name__)[:1000]
@@ -133,7 +133,7 @@ class Collector(abc.ABC):
         try:
             conn.execute("UPDATE collection_runs SET n_new = ? WHERE id = ?", (n_new, self.last_run_id))
             conn.commit()
-        except Exception as e:  # pragma: no cover - defensive
+        except sqlite3.Error as e:  # pragma: no cover - defensive
             log.warning("collection_run_new_count_failed", error=str(e))
 
     def _write_run(
@@ -165,12 +165,12 @@ class Collector(abc.ABC):
                 )
                 conn.commit()
                 return cur.lastrowid
-            except Exception:
+            except sqlite3.Error:
                 # Last resort: ensure commit not left in transaction
                 try:
                     conn.rollback()
-                except Exception:
-                    pass
+                except sqlite3.Error:
+                    log.exception("collection_rollback_failed", ticker=ticker)
                 log.error("collection_runs_write_failed", ticker=ticker, source=self.source, status=status)
         return None
 

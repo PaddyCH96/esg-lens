@@ -2,7 +2,7 @@
 
 import json
 import re
-from datetime import datetime, timezone
+from datetime import UTC
 from email.utils import parsedate_to_datetime
 from urllib.parse import urlsplit
 from xml.etree import ElementTree
@@ -29,8 +29,8 @@ def parse_item(item, ticker, source, since):
     except (ValueError, TypeError, OverflowError):
         return None
     if date.tzinfo is None:
-        date = date.replace(tzinfo=timezone.utc)
-    date = date.astimezone(timezone.utc)
+        date = date.replace(tzinfo=UTC)
+    date = date.astimezone(UTC)
     if not title or not host or (since and date.date().isoformat() < since[:10]):
         return None
 
@@ -89,7 +89,7 @@ class SecLitigationCollector(RSSCollector):
         aliases = [alias for alias in self.aliases(ticker) if len(alias) >= 4]
         if not aliases:
             raise ValueError("SEC litigation requires an issuer name or alias of at least four characters")
-        pattern = re.compile(r"(?<!\w)(?:" + "|".join(map(re.escape, aliases)) + r")(?!\w)", re.I)
+        pattern = re.compile(r"(?<!\w)(?:" + "|".join(map(re.escape, aliases)) + r")(?!\w)", re.IGNORECASE)
         response = await self.http.get(SEC, force_refresh=force_refresh)
         return [doc for item in read_items(response.content)
                 if pattern.search(item.findtext("title") or "")

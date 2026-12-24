@@ -4,12 +4,13 @@ import asyncio
 import json
 import re
 import time
-import structlog
-from structlog.contextvars import bound_contextvars
 from contextlib import closing, suppress
 from dataclasses import asdict
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from uuid import uuid4
+
+import structlog
+from structlog.contextvars import bound_contextvars
 
 from esg_lens.collectors.edgar import EdgarCollector
 from esg_lens.collectors.gdelt import GdeltCollector
@@ -30,7 +31,7 @@ AVAILABLE_SOURCES = (*COLLECTORS, "yfinance")
 
 
 def utcnow():
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def enqueue(conn, tickers, force_refresh):
@@ -157,8 +158,8 @@ async def run_job(pipeline, lock, job_id, tickers, lookback, sources, force_refr
 
 def unique_documents(documents):
     """Collapse identical news headlines across publishers; keep strongest source first."""
-    from esg_lens.nlp.pipeline import source_tier
     from esg_lens.config import load_yaml
+    from esg_lens.nlp.pipeline import source_tier
     sources = load_yaml("sources")
     unique = {}
     ordered = sorted(documents, key=lambda d: (source_tier(d["domain"], sources), d["source"] == "google_rss", d["id"]))

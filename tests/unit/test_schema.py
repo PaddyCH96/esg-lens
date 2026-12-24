@@ -26,6 +26,7 @@ def test_pragmas():
     # WAL and foreign_keys must be set (per-connection)
     import tempfile
     from pathlib import Path
+
     from esg_lens.db.engine import get_connection, init_db
 
     with tempfile.TemporaryDirectory() as td:

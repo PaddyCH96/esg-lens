@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import json
 import re
+import sqlite3
 import time
 from pathlib import Path
 
+import httpx
 import structlog
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, ParserRejectedMarkup
 
 from esg_lens.collectors.base import Collector, RawDocument, content_hash
 from esg_lens.collectors.http import get_http_client
@@ -30,7 +32,7 @@ def _choose_parser() -> str:
         import lxml  # noqa: F401
 
         return "lxml"
-    except Exception:
+    except ImportError:
         return "html.parser"
 
 
@@ -51,7 +53,7 @@ def split_10k_items(html: str) -> dict[str, str]:
     try:
         soup = BeautifulSoup(html, parser)
         text = soup.get_text(separator="\n")
-    except Exception as e:
+    except (ParserRejectedMarkup, ValueError) as e:
         log.warning("edgar_soup_parse_failed", error=str(e))
         text = html
 
@@ -153,7 +155,7 @@ class EdgarCollector(Collector):
                     use_cache = True
                 else:
                     log.info("edgar_cache_expired", age=age, ttl=CACHE_TTL_S)
-            except Exception as e:
+            except (OSError, ValueError) as e:
                 log.warning("edgar_cache_read_failed", error=str(e))
 
         if not use_cache or mapping is None:
@@ -178,8 +180,8 @@ class EdgarCollector(Collector):
                         fallback = json.loads(cache_path.read_text(encoding="utf-8"))
                         mapping = self._build_mapping(fallback)
                         self.partial_reason = "SEC issuer lookup failed, using stale mapping"
-                    except Exception:
-                        raise e
+                    except (OSError, ValueError):
+                        raise e from None
                 else:
                     raise
 
@@ -215,7 +217,7 @@ class EdgarCollector(Collector):
                     (cik_padded, ticker_up, cik_padded),
                 )
                 self.conn.commit()
-            except Exception as e:  # pragma: no cover - defensive, collectors never raise
+            except sqlite3.Error as e:  # pragma: no cover - defensive, collectors never raise
                 log.warning("edgar_cik_persist_failed", ticker=ticker_up, error=str(e))
 
         # submissions API https://data.sec.gov/submissions/CIK##########.json with header Host data.sec.gov
@@ -235,7 +237,7 @@ class EdgarCollector(Collector):
 
         filings = data["filings"]["recent"]
         if not isinstance(filings.get("form"), list):
-            raise ValueError("Invalid SEC recent filings")
+            raise TypeError("Invalid SEC recent filings")
         forms: list[str] = filings.get("form", [])
         accession_numbers: list[str] = filings.get("accessionNumber", [])
         filing_dates: list[str] = filings.get("filingDate", [])
@@ -288,14 +290,9 @@ class EdgarCollector(Collector):
             try:
                 filing_resp = await client.get(filing_url, headers=filing_headers, force_refresh=force_refresh)
                 html = filing_resp.text
-            except Exception as e:
+            except httpx.HTTPError as e:
                 # Handle 404 and other errors: log structlog edgar_filing_not_found then skip
-                status = None
-                try:
-                    # httpx.HTTPStatusError has response
-                    status = getattr(getattr(e, "response", None), "status_code", None)
-                except Exception:
-                    pass
+                status = getattr(getattr(e, "response", None), "status_code", None)
                 if status == 404:
                     log.warning("edgar_filing_not_found", ticker=ticker_up, url=filing_url, error=str(e))
                 else:
@@ -346,7 +343,7 @@ class EdgarCollector(Collector):
                     body_text = soup.get_text(separator="\n").replace("\xa0", " ").strip()
                     if not body_text or len(body_text) < 100:
                         body_text = html[:5000]
-                except Exception:
+                except (ParserRejectedMarkup, ValueError):
                     body_text = html[:5000]
 
                 title = f"SEC Filing {form}"

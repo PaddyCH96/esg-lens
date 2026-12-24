@@ -19,9 +19,15 @@ from typing import Any
 import httpx
 import structlog
 import yaml
-from hishel import AsyncSqliteStorage, BaseFilter, FilterPolicy, Request, Response
+from hishel import AsyncSqliteStorage, BaseFilter, FilterPolicy, Response
 from hishel.httpx import AsyncCacheTransport
-from tenacity import AsyncRetrying, before_sleep_log, retry_if_exception, stop_after_attempt, wait_exponential
+from tenacity import (
+    AsyncRetrying,
+    before_sleep_log,
+    retry_if_exception,
+    stop_after_attempt,
+    wait_exponential,
+)
 
 from esg_lens.config import CONFIG_DIR, settings
 
@@ -50,7 +56,7 @@ def _load_rates() -> dict[str, float]:
             if isinstance(rl, dict) and rl:
                 # Normalise to float rates
                 return {str(k): float(v) for k, v in rl.items()}
-        except Exception as e:
+        except (OSError, TypeError, ValueError, AttributeError, yaml.YAMLError) as e:
             log.warning("sources_yaml_load_failed", error=str(e))
     return dict(_DEFAULT_RATES)
 

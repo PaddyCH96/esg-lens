@@ -7,8 +7,8 @@ and defaults to OFF. Must be set on EVERY connection.
 from __future__ import annotations
 
 import sqlite3
+from collections.abc import Generator
 from pathlib import Path
-from typing import Generator
 
 from esg_lens.config import settings
 

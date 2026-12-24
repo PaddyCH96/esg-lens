@@ -2,7 +2,7 @@
 
 import json
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from esg_lens.config import load_yaml
 from esg_lens.nlp.clean import clean_text, near_duplicate, normalized
@@ -101,7 +101,7 @@ class SignalPipeline:
                 continue
             published = datetime.fromisoformat(row["published_at"]) if row["published_at"] else None
             if published and published.tzinfo is None:
-                published = published.replace(tzinfo=timezone.utc)
+                published = published.replace(tzinfo=UTC)
             if published is None or (now - published).total_seconds() / 86400 > self.cfg.max_age_days:
                 signal["exclusion_reason"] = "too_old"
                 continue
@@ -151,7 +151,7 @@ class SignalPipeline:
             sentiment = probs["positive"] - probs["negative"]
             published = datetime.fromisoformat(row["published_at"])
             if published.tzinfo is None:
-                published = published.replace(tzinfo=timezone.utc)
+                published = published.replace(tzinfo=UTC)
             age = max(0.0, (now - published).total_seconds() / 86400)
             tier = source_tier(row["domain"], self.sources)
             source_weights = {"edgar": self.sources["filing"]["weight"],

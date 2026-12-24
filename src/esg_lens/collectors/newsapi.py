@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-import yaml
 import structlog
+import yaml
 
 from esg_lens.collectors.base import Collector, RawDocument
 from esg_lens.collectors.http import get_http_client
@@ -30,8 +30,8 @@ def _is_newsapi_enabled() -> bool:
             # also support generic 'newsapi.enabled' or 'newsapi_enabled'
             if raw.get("newsapi_enabled") is True:
                 return True
-    except Exception:
-        pass
+    except (OSError, AttributeError, yaml.YAMLError) as exc:
+        log.warning("newsapi_config_unavailable", error=str(exc))
     return False
 
 
@@ -69,9 +69,10 @@ class NewsApiCollector(Collector):
         docs: list[RawDocument] = []
         for art in articles:
             # minimal mapping, not used in v1 disabled path
+            import json
+
             from esg_lens.collectors.base import content_hash
             from esg_lens.collectors.gdelt import normalize_domain, parse_seendate
-            import json
 
             title = art.get("title")
             url = art.get("url")

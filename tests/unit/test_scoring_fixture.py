@@ -49,14 +49,12 @@ change the numbers. The numbers are the specification; the function names are ne
 
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass
 
 import pytest
 
 from esg_lens.config import get_scoring_config
-
-from esg_lens.scoring import aggregate, composite, weights  # noqa: E402
+from esg_lens.scoring import aggregate, composite, weights
 
 # Phase 3 is not implemented yet. The scoring modules exist as empty placeholder files, so they
 # import fine — `importorskip` would NOT catch that. Guard on the actual callables instead, so

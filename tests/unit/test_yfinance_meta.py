@@ -1,5 +1,6 @@
 """Unit tests for yfinance metadata provider — patch-safe Ticker, alias variants, external_esg_score isolation."""
 
+from datetime import UTC
 from unittest.mock import MagicMock, patch
 
 import pandas as pd
@@ -153,10 +154,11 @@ def test_yfinance_uses_asyncio_to_thread_and_company_aliases_insert():
 @pytest.mark.asyncio
 async def test_fresh_metadata_cache_skips_network(db_conn):
     import json
-    from datetime import datetime, timezone
-    from esg_lens.db.repositories import CompanyRepo
+    from datetime import datetime
+
     from esg_lens.collectors.yfinance_meta import YFinanceMetadataProvider
-    CompanyRepo(db_conn).upsert('AAPL','Apple',metadata_json=json.dumps({'shortName':'Apple'}),fetched_at=datetime.now(timezone.utc).isoformat())
+    from esg_lens.db.repositories import CompanyRepo
+    CompanyRepo(db_conn).upsert('AAPL','Apple',metadata_json=json.dumps({'shortName':'Apple'}),fetched_at=datetime.now(UTC).isoformat())
     with patch('esg_lens.collectors.yfinance_meta.yf.Ticker') as ticker:
         result=await YFinanceMetadataProvider().fetch_yfinance_metadata('AAPL',db_conn)
         assert result['cached'] is True
@@ -170,6 +172,7 @@ async def test_fresh_metadata_cache_skips_network(db_conn):
 @pytest.mark.asyncio
 async def test_metadata_failure_reports_type_without_private_details(db_conn):
     from unittest.mock import PropertyMock
+
     from esg_lens.jobs.runner import collect
 
     with patch("yfinance.Ticker") as ticker:
@@ -178,3 +181,16 @@ async def test_metadata_failure_reports_type_without_private_details(db_conn):
     row = db_conn.execute("SELECT status, error FROM collection_runs WHERE source='yfinance'").fetchone()
     assert row["status"] == "failed"
     assert row["error"] == "ConnectionError; existing values retained"
+
+
+@pytest.mark.parametrize("value,expected", [
+    ({"totalEsg": 0}, 0),
+    ({"totalesg": "20.5"}, 20.5),
+    ({"totalEsg": float("inf")}, None),
+    ({"sector": 50}, None),
+    (pd.DataFrame({"Value": [float("nan")]}, index=["totalEsg"]), None),
+])
+def test_only_finite_explicit_external_ratings_are_stored(value, expected):
+    from esg_lens.collectors.yfinance_meta import _external_rating
+
+    assert _external_rating(value) == expected

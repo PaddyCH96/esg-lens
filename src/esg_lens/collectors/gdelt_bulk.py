@@ -1,13 +1,15 @@
 """Recent English GDELT 2.1 GKG headlines, independent of the DOC API."""
+
 import asyncio
 import html
 import io
 import json
 import re
 import zipfile
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from time import monotonic
 from urllib.parse import urlsplit
+
 from httpx import HTTPError
 
 from .base import RawDocument
@@ -16,9 +18,9 @@ from .rss import RSSCollector
 ROOT = "https://data.gdeltproject.org/gdeltv2/"
 MIRROR = "https://storage.googleapis.com/data.gdeltproject.org/gdeltv2/"
 ARCHIVE = re.compile(r"(\d{14})\.gkg\.csv\.zip")
-TITLE = re.compile(r"<PAGE_TITLE>(.*?)</PAGE_TITLE>", re.I)
-MAX_ZIP = 32 * 1024 ** 2
-MAX_TEXT = 192 * 1024 ** 2
+TITLE = re.compile(r"<PAGE_TITLE>(.*?)</PAGE_TITLE>", re.IGNORECASE)
+MAX_ZIP = 32 * 1024**2
+MAX_TEXT = 192 * 1024**2
 
 
 def manifest(text):
@@ -52,7 +54,9 @@ def headlines(payload):
                 url = fields[4].decode("utf-8", "replace")
                 try:
                     parsed = urlsplit(url)
-                    stamp = datetime.strptime(fields[1].decode("ascii"), "%Y%m%d%H%M%S").replace(tzinfo=timezone.utc)
+                    stamp = datetime.strptime(fields[1].decode("ascii"), "%Y%m%d%H%M%S").replace(
+                        tzinfo=UTC
+                    )
                 except ValueError:
                     continue
                 if title and parsed.scheme in ("http", "https") and parsed.hostname:
@@ -83,22 +87,37 @@ class GdeltBulkCollector(RSSCollector):
                     return name, records
             except (TimeoutError, ValueError, zipfile.BadZipFile, HTTPError) as exc:
                 if root == MIRROR:
-                    raise RuntimeError(f"Bulk download failed ({type(exc).__name__}): {exc}") from exc
+                    raise RuntimeError(
+                        f"Bulk download failed ({type(exc).__name__}): {exc}"
+                    ) from exc
 
     async def fetch(self, ticker, since=None, *, job_id=None, force_refresh=False):
         aliases = [a for a in self.aliases(ticker) if len(a) >= 4]
         terms = [re.escape(a) for a in aliases] + [re.escape(ticker)]
-        issuer = re.compile(r"(?<!\w)(?:" + "|".join(terms) + r")(?!\w)", re.I)
+        issuer = re.compile(r"(?<!\w)(?:" + "|".join(terms) + r")(?!\w)", re.IGNORECASE)
         name, records = await self.snapshot(force_refresh)
         docs = []
         seen = set()
         for title, url, domain, stamp in records:
-            if url in seen or (since and stamp.date().isoformat() < since[:10]) or not issuer.search(title):
+            if (
+                url in seen
+                or (since and stamp.date().isoformat() < since[:10])
+                or not issuer.search(title)
+            ):
                 continue
             seen.add(url)
-            docs.append(RawDocument(
-                ticker=ticker, source=self.source, doc_type="news", title=title, body=title,
-                content_hash="", url=url, domain=domain, published_at=stamp.isoformat(),
-                raw_json=json.dumps({"archive": name, "timestamp_basis": "GDELT observation"}),
-            ))
+            docs.append(
+                RawDocument(
+                    ticker=ticker,
+                    source=self.source,
+                    doc_type="news",
+                    title=title,
+                    body=title,
+                    content_hash="",
+                    url=url,
+                    domain=domain,
+                    published_at=stamp.isoformat(),
+                    raw_json=json.dumps({"archive": name, "timestamp_basis": "GDELT observation"}),
+                )
+            )
         return docs

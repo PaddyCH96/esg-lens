@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import httpx
 import pytest
 
-from esg_lens.collectors.gdelt_bulk import GdeltBulkCollector, ROOT, manifest
+from esg_lens.collectors.gdelt_bulk import ROOT, GdeltBulkCollector, manifest
 from esg_lens.db.repositories import CompanyRepo
 
 

@@ -31,7 +31,7 @@ jobs:
             echo "::warning::SEC checks skipped because ESG_LENS_SEC_USER_AGENT is unavailable"
           fi
           unset SEC_CONTACT
-          python -u -m scripts.probe_sources "${args[@]}" | grep --line-buffered '^PROBE '
+          python -u -m scripts.probe_sources --verify "${args[@]}" | grep --line-buffered '^PROBE '
   prepare:
     runs-on: ubuntu-24.04
     timeout-minutes: 25

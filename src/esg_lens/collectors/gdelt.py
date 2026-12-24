@@ -8,7 +8,7 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from urllib.parse import urlparse
 
 import httpx
@@ -66,9 +66,9 @@ def _load_esg_terms() -> list[str]:
         scoring_path = CONFIG_DIR / "scoring.yaml"
         if scoring_path.exists():
             raw = yaml.safe_load(scoring_path.read_text()) or {}
-            for cat in raw.get("category_weights", {}).keys():
+            for cat in raw.get("category_weights", {}):
                 terms.add(cat)
-    except Exception as e:
+    except (OSError, yaml.YAMLError, AttributeError, TypeError) as e:
         log.warning("gdelt_scoring_load_failed", error=str(e))
     # controversy_lexicon.yaml tiers 1,2,3
     try:
@@ -81,7 +81,7 @@ def _load_esg_terms() -> list[str]:
                 if tier and isinstance(tier, dict):
                     for t in tier.get("triggers", []):
                         terms.add(str(t))
-    except Exception as e:
+    except (OSError, yaml.YAMLError, AttributeError, TypeError) as e:
         log.warning("gdelt_lexicon_load_failed", error=str(e))
     if not terms:
         terms = {"Climate Change", "oil spill", "bribery", "fraud", "fine"}
@@ -182,7 +182,7 @@ def build_gdelt_queries(
     # log structlog warning gdelt_query_chunked with raw length and encoded length and query count
     try:
         encoded_len = len(full.encode("utf-8"))
-    except Exception:
+    except UnicodeError:
         encoded_len = len(full)
     log.warning(
         "gdelt_query_chunked",
@@ -203,10 +203,9 @@ def normalize_domain(url: str | None) -> str | None:
     try:
         host = urlparse(url).hostname or ""
         host = host.lower()
-        if host.startswith("www."):
-            host = host[4:]
+        host = host.removeprefix("www.")
         return host or None
-    except Exception:
+    except ValueError:
         return None
 
 
@@ -222,18 +221,18 @@ def parse_seendate(s: str | None) -> str | None:
         try:
             dt = datetime.strptime(s, fmt)
             # treat as UTC
-            dt = dt.replace(tzinfo=timezone.utc)
+            dt = dt.replace(tzinfo=UTC)
             return dt.isoformat().replace("+00:00", "Z")
         except ValueError:
             continue
     # fallback: try fromisoformat
     try:
-        dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
+        dt = datetime.fromisoformat(s)
         if dt.tzinfo is None:
-            dt = dt.replace(tzinfo=timezone.utc)
-        return dt.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
-    except Exception:
-        return s
+            dt = dt.replace(tzinfo=UTC)
+        return dt.astimezone(UTC).isoformat().replace("+00:00", "Z")
+    except ValueError:
+        return None
 
 
 class GdeltCollector(Collector):
@@ -295,16 +294,16 @@ class GdeltCollector(Collector):
             if since:
                 try:
                     # since expected as YYYY-MM-DD or ISO
-                    dt_since = datetime.fromisoformat(since.replace("Z", "+00:00"))
+                    dt_since = datetime.fromisoformat(since)
                     if dt_since.tzinfo is None:
-                        dt_since = dt_since.replace(tzinfo=timezone.utc)
+                        dt_since = dt_since.replace(tzinfo=UTC)
                     start = dt_since.strftime("%Y%m%d%H%M%S")
-                    end = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
+                    end = datetime.now(UTC).strftime("%Y%m%d%H%M%S")
                     params["startdatetime"] = start
                     params["enddatetime"] = end
                     params.pop("timespan", None)
-                except Exception:
-                    pass
+                except ValueError:
+                    log.warning("invalid_gdelt_start_date", ticker=ticker)
 
             # Sequential GET to GDELT DOC 2.1 mode=artlist&format=json with maxrecords 250
             try:
@@ -356,8 +355,7 @@ class GdeltCollector(Collector):
                 if domain is None and art.get("domain"):
                     # fallback to domain field lowercased stripped www.
                     d = str(art.get("domain")).lower()
-                    if d.startswith("www."):
-                        d = d[4:]
+                    d = d.removeprefix("www.")
                     domain = d or None
 
                 published_at = parse_seendate(seendate)

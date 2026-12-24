@@ -1,9 +1,12 @@
 """Regression checks for requirements missed by the initial prototype."""
+from datetime import UTC
+
 import httpx
 import pytest
+
+from esg_lens.collectors.http import AsyncHttpClient, EnvironmentTransport
 from esg_lens.nlp.clean import clean_text, near_duplicate, normalized
 from esg_lens.nlp.entity import matches_organization
-from esg_lens.collectors.http import AsyncHttpClient, EnvironmentTransport
 
 
 def test_entity_gate_fuzzy_and_short_alias_safety():
@@ -62,12 +65,13 @@ def test_benchmark_rejects_mixed_scales_and_nonfinite(tmp_path):
 
 
 def test_benchmark_requires_real_pairs_and_preserves_scale_direction(db_conn):
+    from datetime import datetime
+
     from scripts.benchmark import benchmark
-    from datetime import datetime, timezone
     ratings = []
     for index, ticker in enumerate(('AAPL', 'XOM', 'MSFT')):
         db_conn.execute('INSERT INTO companies(ticker,name,fetched_at) VALUES(?,?,?)',
-                        (ticker, ticker, datetime.now(timezone.utc).isoformat()))
+                        (ticker, ticker, datetime.now(UTC).isoformat()))
         db_conn.execute("""INSERT INTO esg_scores(ticker,composite_score,status,confidence,
             methodology_version,config_hash,window_start,window_end)
             VALUES(?,?,'ok',.5,'test','same','2026-01-01','2026-12-01')""", (ticker, index * 10))
@@ -81,8 +85,9 @@ def test_benchmark_requires_real_pairs_and_preserves_scale_direction(db_conn):
 
 
 def test_pipeline_audits_fuzzy_entity_and_duplicate_gates(monkeypatch, db_conn):
-    from datetime import datetime, timezone
+    from datetime import datetime
     from types import SimpleNamespace
+
     from esg_lens.config import get_scoring_config
     from esg_lens.nlp import pipeline
     class Classifier:
@@ -100,10 +105,10 @@ def test_pipeline_audits_fuzzy_entity_and_duplicate_gates(monkeypatch, db_conn):
                             ents=[SimpleNamespace(text='Microsoft Corporation', label_='ORG')]) for t in texts)),
         sentiment=lambda texts, **kw: [[{'label':'positive','score':.9},
             {'label':'negative','score':.05},{'label':'neutral','score':.05}] for _ in texts])
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     text = 'The company reports a major reduction in carbon emissions this year'
-    base = dict(ticker='MSFT', source='google_rss', doc_type='news', language='en',
-                published_at=now.isoformat(), title=text, body=None, domain='reuters.com')
+    base = {'ticker': 'MSFT', 'source': 'google_rss', 'doc_type': 'news', 'language': 'en',
+                'published_at': now.isoformat(), 'title': text, 'body': None, 'domain': 'reuters.com'}
     engine = pipeline.SignalPipeline(models, get_scoring_config())
     seen = []
     first = engine.analyze([{**base, 'id': 1}], ['Microsoft Corp.'], now, seen)
@@ -127,12 +132,13 @@ def test_pipeline_audits_fuzzy_entity_and_duplicate_gates(monkeypatch, db_conn):
 
 
 def test_sector_percentile_requires_five_comparable_peers(db_conn):
-    from datetime import datetime, timezone, timedelta
+    from datetime import datetime, timedelta
+
     from esg_lens.config import get_scoring_config, load_yaml
     from esg_lens.db.scoring import store_score
     from esg_lens.nlp.pipeline import signal_version
     cfg = get_scoring_config()
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     for ticker in ('TARGET', 'P1', 'P2', 'P3', 'P4', 'P5'):
         db_conn.execute("INSERT INTO companies(ticker,name,sector,fetched_at) VALUES(?,?,'Energy',?)",
                         (ticker, ticker, now.isoformat()))
@@ -165,7 +171,7 @@ def test_sector_percentile_requires_five_comparable_peers(db_conn):
 def test_repository_rejects_unknown_identifiers_before_sql(db_conn):
     from esg_lens.db.repositories import CompanyRepo, DocumentRepo
     for action in (lambda: CompanyRepo(db_conn).upsert('AAPL', 'Apple', **{'name); DROP TABLE companies;--': 'bad'}),
-                   lambda: DocumentRepo(db_conn).insert(**{'bogus': 'value'})):
+                   lambda: DocumentRepo(db_conn).insert(bogus='value')):
         with pytest.raises(ValueError): action()
     assert db_conn.execute('SELECT count(*) FROM companies').fetchone()[0] == 0
 
@@ -174,6 +180,7 @@ def test_repository_rejects_unknown_identifiers_before_sql(db_conn):
 async def test_concurrent_requests_share_one_rate_budget():
     import asyncio
     import time
+
     from esg_lens.collectors.http import TokenBucketTransport
     arrivals = []
     async def handle(request):
@@ -188,7 +195,8 @@ async def test_concurrent_requests_share_one_rate_budget():
 def test_registry_loads_each_model_only_once(monkeypatch):
     import sys
     from types import SimpleNamespace
-    from esg_lens.nlp.registry import ModelRegistry, ESG_MODEL, SENTIMENT_MODEL
+
+    from esg_lens.nlp.registry import ESG_MODEL, SENTIMENT_MODEL, ModelRegistry
     calls = []
     monkeypatch.setitem(sys.modules, 'spacy', SimpleNamespace(load=lambda name: calls.append(name) or object()))
     monkeypatch.setattr(ModelRegistry, '_pipeline', staticmethod(lambda name: calls.append(name) or object()))

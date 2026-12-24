@@ -1,5 +1,7 @@
 import pytest
+
 from scripts.evaluate_labels import evaluate
+
 
 def test_confusion_and_macro_f1():
     result=evaluate([{'text':'a','label':'E'},{'text':'b','label':'S'}],[{'label':'E','score':.9},{'label':'E','score':.8}])

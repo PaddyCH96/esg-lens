@@ -4,7 +4,7 @@ import httpx
 import pytest
 import respx
 
-from esg_lens.collectors.http import AsyncHttpClient, TokenBucketTransport, _is_retryable
+from esg_lens.collectors.http import AsyncHttpClient, _is_retryable
 
 
 def test_user_agent_contains_email():
