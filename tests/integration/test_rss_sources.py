@@ -65,7 +65,7 @@ async def test_sec_filters_unrelated_issuers(monkeypatch, db_conn):
 @pytest.mark.parametrize("legacy_source", ["gdelt", "rss", "google_rss"])
 def test_migration_preserves_signal_references(tmp_path, legacy_source):
     db_path = tmp_path / "old.db"
-    schema = Path("src/esg_lens/db/schema.sql").read_text()
+    schema = Path("src/esg_lens/db/schema.sql").read_text().replace(",'gdelt_bulk'", "")
     if legacy_source != "rss":
         schema = schema.replace(",'rss'", "").replace(
             "-- Preserve historical rss", "-- Legacy comment mentions 'rss' without allowing it."
@@ -84,6 +84,8 @@ def test_migration_preserves_signal_references(tmp_path, legacy_source):
     with closing(get_connection(db_path)) as conn:
         assert conn.execute("SELECT source FROM raw_documents WHERE id=9").fetchone()[0] == legacy_source
         assert not conn.execute("PRAGMA foreign_key_check").fetchall()
+        assert DocumentRepo(conn).insert(ticker="XOM", source="gdelt_bulk",
+                                        doc_type="news", content_hash="bulk") > 9
         assert conn.execute("SELECT document_id FROM esg_signals").fetchone()[0] == 9
         assert DocumentRepo(conn).insert(ticker="XOM", source="rss",
                                          doc_type="news", content_hash="historical") > 9

@@ -85,6 +85,18 @@ can return Google wrapper links. Evidence identifies those links and records the
 when available. The score response includes the earliest and latest stored dates for each
 source. The analysis window can be wider than the evidence the feed actually returned.
 
+For key-free news collection, use `"sources": ["google_rss", "gdelt_bulk"]`.
+This skips the GDELT DOC search API. Selecting `gdelt` automatically adds both
+feeds if search fails or returns partial results. Each selected source runs once
+per company. A successful empty search does not trigger fallback. Check
+`/api/v1/sources/health` for the separate provider outcomes.
+
+GDELT bulk reads the latest 15-minute English Global Knowledge Graph (GKG)
+batch. It matches issuer names and tickers in page titles. Its timestamp is
+the GDELT observation time. It does not backfill a historical lookback window.
+A batch may contain no matching headlines. Google News can still supply evidence
+if both GDELT services are unavailable.
+
 Results can be partial when a source fails. The job response shows which tickers were affected. The portfolio average gives equal weight to companies with a score.
 
 ## Tests and validation

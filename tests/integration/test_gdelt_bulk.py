@@ -43,3 +43,17 @@ async def test_bulk_filters_reuses_batch_and_pins_archive_host(monkeypatch, db_c
     assert calls == [ROOT + "lastupdate.txt", ROOT + name]
     with pytest.raises(ValueError):
         manifest(f"9999999999 ignored https://example.org/{name}")
+
+
+@pytest.mark.asyncio
+async def test_connection_timeout_skips_doc_for_rest_of_job(db_conn, monkeypatch):
+    from esg_lens.collectors.gdelt import GdeltCollector
+    from esg_lens.jobs.runner import enqueue
+
+    job, _ = enqueue(db_conn, ["AAPL", "XOM"], False)
+    db_conn.execute("INSERT INTO collection_runs(job_id,ticker,source,status,error) "
+                    "VALUES(?,'AAPL','gdelt','failed','ConnectTimeout')", (job,))
+    collector = GdeltCollector()
+    collector.conn = db_conn
+    with pytest.raises(RuntimeError, match="DOC unavailable"):
+        await collector.fetch("XOM", job_id=job)

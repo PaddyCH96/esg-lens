@@ -262,6 +262,12 @@ class GdeltCollector(Collector):
         aliases: list[str] | None = None,
     ) -> list[RawDocument]:
         ticker = ticker.upper()
+        # A connection timeout affects the endpoint, not just one ticker.
+        if job_id and self.conn is not None and self.conn.execute(
+            "SELECT 1 FROM collection_runs WHERE job_id=? AND source='gdelt' "
+            "AND status='failed' AND error LIKE 'ConnectTimeout%' LIMIT 1", (job_id,)
+        ).fetchone():
+            raise RuntimeError("DOC unavailable after a connection timeout in this portfolio")
         # Resolve aliases: caller-provided aliases take precedence, else DB lookup
         if aliases is None:
             aliases = self._resolve_aliases(ticker)

@@ -237,3 +237,31 @@ def test_api_conflict_unknown_job_and_malformed_json(database):
         assert client.get('/api/v1/portfolio/unknown').status_code == 404
         assert client.post('/api/v1/portfolio/analyze', content='{',
                            headers={'content-type': 'application/json'}).status_code == 400
+
+
+@pytest.mark.parametrize("initial", [["gdelt"], ["gdelt", "google_rss"], ["gdelt", "gdelt_bulk"]])
+@pytest.mark.asyncio
+async def test_doc_outage_adds_only_missing_news_and_scores_fallback(database, monkeypatch, initial):
+    from esg_lens.collectors.base import RawDocument
+
+    calls = []
+
+    async def fetch(self, ticker, since, **kwargs):
+        calls.append(self.source)
+        if self.source == "gdelt":
+            raise TimeoutError("offline")
+        return [RawDocument(ticker=ticker, source=self.source, doc_type="news", content_hash="",
+                            title=f"{ticker} pollution fine {self.source}",
+                            published_at=(runner.utcnow() - timedelta(days=1)).isoformat())]
+
+    for name in ("gdelt", "google_rss", "gdelt_bulk"):
+        monkeypatch.setattr(runner.COLLECTORS[name], "fetch", fetch)
+    monkeypatch.setattr(pipeline, "Controversies", StubControversies)
+    with closing(get_connection()) as conn:
+        job, _ = runner.enqueue(conn, ["XOM"], False)
+        nlp = pipeline.SignalPipeline(Models(), runner.get_scoring_config())
+        await runner.run_item(conn, nlp, job, "XOM", 90, list(initial), False)
+        assert sorted(calls) == ["gdelt", "gdelt_bulk", "google_rss"]
+        row = conn.execute("SELECT status, error, n_documents, score_id FROM job_items").fetchone()
+        assert tuple(row[:3]) == ("done", "gdelt failed", 2)
+        assert row["score_id"] is not None
