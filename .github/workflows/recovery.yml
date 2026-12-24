@@ -19,9 +19,19 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -e '.[dev]'
       - name: Observe individual collectors and combined repeat
+        env:
+          SEC_CONTACT: ${{ secrets.ESG_LENS_SEC_USER_AGENT }}
         run: |
           set -o pipefail
-          python -u -m scripts.probe_sources | grep --line-buffered '^PROBE '
+          args=()
+          if [[ -n "$SEC_CONTACT" ]]; then
+            export USER_AGENT="$SEC_CONTACT"
+            args+=(--sec)
+          else
+            echo "::warning::SEC checks skipped because ESG_LENS_SEC_USER_AGENT is unavailable"
+          fi
+          unset SEC_CONTACT
+          python -u -m scripts.probe_sources "${args[@]}" | grep --line-buffered '^PROBE '
   prepare:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
