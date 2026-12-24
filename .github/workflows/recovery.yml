@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   pull_request:
     branches: [phase-1/mac-audit-ef7682a]
-    paths: ['.github/workflows/recovery.yml', 'scripts/probe_sources.py', 'src/esg_lens/collectors/**']
+    paths: ['.github/workflows/recovery.yml', 'scripts/probe_sources.py', 'scripts/verify_restore.sh', 'scripts/setup_environment.sh', 'src/esg_lens/collectors/**']
 permissions:
   contents: read
 jobs:
@@ -65,17 +65,7 @@ jobs:
             .venv
             data/models/hub
       - name: Verify restored dependencies and CPU inference without installation
-        run: |
-          .venv/bin/python -m pip check
-          .venv/bin/python - <<'PY'
-          import torch, transformers
-          from esg_lens.config import get_scoring_config
-          print(torch.__version__, transformers.__version__, get_scoring_config().config_hash)
-          assert torch.__version__.split('+')[0] == '2.6.0'
-          assert transformers.__version__ == '4.57.6'
-          PY
-          .venv/bin/python -m scripts.prepare_models
-          USER_AGENT='ESG Lens offline tests (ci@esg-lens.test)' .venv/bin/python -m pytest -q
+        run: bash scripts/verify_restore.sh
       - name: Require API readiness
         run: |
           .venv/bin/python -m uvicorn esg_lens.api.main:app --host 127.0.0.1 --port 8010 &

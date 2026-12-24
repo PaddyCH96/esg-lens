@@ -31,8 +31,15 @@ chats; settings alone do not preserve models downloaded in a regular chat.
 Use `bash scripts/setup_environment.sh` as the setup command. It installs CPU
 dependencies, prepares both models, verifies offline inference, and runs the
 offline suite. Run it in environment setup, then choose **Save for future chats**.
-In a fresh chat verify the cache with `HF_HUB_OFFLINE=1` and check app health;
-a matching environment version alone does not verify restored files.
+On a fresh instance, before installing packages or downloading weights, run
+`bash scripts/verify_restore.sh`. The command uses the same default cache
+location as setup. If setup used a custom HF_HOME, export it first.
+
+Record the instance and saved setup version alongside the output. The script
+checks package versions, prints the scoring configuration hash, runs both
+classifiers offline and executes the test suite. It then waits for the real
+application to report model and database readiness using a temporary database.
+Running it in the original instance confirms local readiness only.
 
 ## Local setup and recovery
 
