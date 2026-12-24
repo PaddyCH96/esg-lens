@@ -67,8 +67,13 @@ class GoogleNewsCollector(RSSCollector):
 
     async def fetch(self, ticker, since=None, *, job_id=None, force_refresh=False):
         aliases = self.aliases(ticker)
-        name = (aliases[0] if aliases else ticker).replace('"', "")
-        query = f'"{name}" (emissions OR pollution OR labor OR safety OR governance OR fraud) when:90d'
+        # Keep the legal issuer and a few known variants in the same query.
+        names = [re.sub(r'["()]+', " ", a).strip() for a in aliases if len(a) >= 4]
+        quoted = [f'"{name}"' for name in dict.fromkeys(names) if name][:4]
+        if not quoted:
+            quoted = [f'"{ticker}"']
+        issuer = quoted[0] if len(quoted) == 1 else "(" + " OR ".join(quoted) + ")"
+        query = f'{issuer} (emissions OR pollution OR labor OR safety OR governance OR fraud) when:90d'
         response = await self.http.get(
             GOOGLE, params={"q": query, "hl": "en-US", "gl": "US", "ceid": "US:en"},
             force_refresh=force_refresh,

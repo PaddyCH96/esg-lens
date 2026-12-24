@@ -1,4 +1,5 @@
 """Run actual collectors against a disposable database and print aggregate evidence only."""
+import argparse
 import asyncio
 import json
 import tempfile
@@ -9,6 +10,7 @@ from time import monotonic
 
 from esg_lens.collectors.http import get_http_client
 from esg_lens.config import settings
+from esg_lens.db.repositories import CompanyRepo
 from esg_lens.db.engine import get_connection, init_db
 from esg_lens.jobs.runner import collect
 
@@ -33,11 +35,18 @@ async def run_checks(folder, sources):
     since = (datetime.now(timezone.utc) - timedelta(days=90)).date().isoformat()
     db = init_db(folder / "probe.db")
     with closing(get_connection(db)) as conn:
-        for mode, selected in [("single", [s]) for s in sources] + [("combined", sources)]:
+        # Seed issuer identities only. No Yahoo cache or evidence is preloaded.
+        for symbol, name in (("AAPL", "Apple Inc."), ("XOM", "Exxon Mobil Corporation")):
+            CompanyRepo(conn).upsert(symbol, name)
+        modes = [("single", [s]) for s in sources]
+        modes.extend([("combined", sources), ("repeat", sources)])
+        if "yfinance" in sources:
+            modes.append(("refresh", ["yfinance"]))
+        for mode, selected in modes:
             for ticker in ("AAPL", "XOM"):
                 before = conn.execute("SELECT coalesce(max(id),0) FROM collection_runs").fetchone()[0]
                 start = monotonic()
-                await collect(conn, ticker, since, selected, None, False)
+                await collect(conn, ticker, since, selected, None, mode == "refresh")
                 elapsed = round(monotonic() - start, 2)
                 rows = conn.execute(
                     "SELECT source, status, n_fetched, n_new, ran_at, duration_ms FROM collection_runs "
@@ -63,6 +72,13 @@ async def run_checks(folder, sources):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--sec", action="store_true", help="Include SEC with a real USER_AGENT")
+    args = parser.parse_args()
     providers = ["google_rss", "yfinance", "gdelt"]
+    if args.sec:
+        if "example." in settings.USER_AGENT or ".test" in settings.USER_AGENT:
+            parser.error("Set a real SEC contact in USER_AGENT")
+        providers.extend(["edgar", "sec_litigation"])
     with tempfile.TemporaryDirectory() as root:
         asyncio.run(probe(Path(root), providers))

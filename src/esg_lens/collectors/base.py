@@ -98,6 +98,8 @@ class Collector(abc.ABC):
                 self.fetch(ticker, since, job_id=job_id, force_refresh=force_refresh),
                 timeout=settings.COLLECTOR_TIMEOUT_SECONDS,
             )
+            if self.partial_reason and not docs:
+                raise RuntimeError(self.partial_reason)
             duration_ms = int((time.monotonic() - t0) * 1000)
             # N1: n_new is NOT len(docs) — that is n_fetched again, and it made collection_runs
             # read "12 new" on a re-run that inserted zero rows. The caller owns insertion, so it

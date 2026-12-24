@@ -170,6 +170,8 @@ _RETRY_STATUS = {429, 500, 502, 503, 504}
 
 
 def _is_retryable(exc: BaseException) -> bool:
+    if isinstance(exc, httpx.ProxyError) and "403" in str(exc):
+        return False
     if isinstance(exc, httpx.HTTPStatusError):
         return exc.response.status_code in _RETRY_STATUS
     return isinstance(exc, (httpx.RequestError, httpx.ConnectError, httpx.ReadTimeout))
@@ -212,7 +214,7 @@ class AsyncHttpClient:
         self.user_agent: str = settings.USER_AGENT
         if "@" not in self.user_agent:
             raise ValueError("USER_AGENT must contain a contact email (SEC EDGAR requirement)")
-        log.info("http_client_init", user_agent=self.user_agent)
+        log.info("http_client_init")
 
         self._rates = _load_rates()
         cache_path = Path(cache_dir) if cache_dir else Path(settings.CACHE_DIR) / "http.sqlite"
@@ -237,7 +239,7 @@ class AsyncHttpClient:
         )
 
         headers = {
-            "User-Agent": settings.USER_AGENT,
+            "User-Agent": "ESG-Lens/0.1.0",
             "Accept-Encoding": "gzip, deflate",
         }
         timeout = httpx.Timeout(30.0)
@@ -281,6 +283,9 @@ class AsyncHttpClient:
         merged: dict[str, str] = {}
         if headers:
             merged.update(headers)
+        host = httpx.URL(url).host
+        if host == "sec.gov" or host.endswith(".sec.gov"):
+            merged["User-Agent"] = self.user_agent
         if force_refresh:
             merged["Cache-Control"] = "no-cache"
             # Bypass hishel cache entirely — use bypass client so second GET after force_refresh is not from cache

@@ -8,9 +8,7 @@
 from __future__ import annotations
 
 import json
-import sqlite3
 from datetime import datetime, timezone
-from pathlib import Path
 from urllib.parse import urlparse
 
 import httpx
@@ -19,7 +17,7 @@ import yaml
 
 from esg_lens.collectors.base import Collector, RawDocument, content_hash
 from esg_lens.collectors.http import get_http_client
-from esg_lens.config import CONFIG_DIR, load_yaml, settings
+from esg_lens.config import CONFIG_DIR, load_yaml
 
 log = structlog.get_logger(__name__)
 
@@ -245,23 +243,14 @@ class GdeltCollector(Collector):
 
     def _resolve_aliases(self, ticker: str) -> list[str]:
         """Resolve aliases from company_aliases table if available, else ticker."""
-        try:
-            db_path = Path(settings.DB_PATH)
-            if db_path.exists():
-                conn = sqlite3.connect(str(db_path))
-                conn.row_factory = sqlite3.Row
-                cur = conn.execute(
-                    "SELECT alias FROM company_aliases WHERE ticker = ?", (ticker.upper(),)
-                )
-                rows = cur.fetchall()
-                conn.close()
-                if rows:
-                    aliases = [r["alias"] for r in rows if r["alias"]]
-                    if aliases:
-                        return aliases
-        except Exception as e:
-            log.warning("gdelt_alias_resolve_failed", ticker=ticker, error=str(e))
-        return [ticker]
+        if self.conn is None:
+            return [ticker]
+        rows = self.conn.execute(
+            "SELECT alias FROM company_aliases WHERE ticker=? UNION "
+            "SELECT name FROM companies WHERE ticker=? AND name<>ticker",
+            (ticker.upper(), ticker.upper()),
+        )
+        return [row[0] for row in rows if row[0]] or [ticker]
 
     async def fetch(
         self,

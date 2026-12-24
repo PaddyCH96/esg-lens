@@ -10,7 +10,7 @@ from esg_lens.collectors.http import AsyncHttpClient, TokenBucketTransport, _is_
 def test_user_agent_contains_email():
     client = AsyncHttpClient(cache_dir="/tmp/test_ua_cache")
     assert "@" in client.user_agent
-    assert "@" in client._cached_client.headers.get("User-Agent", "")
+    assert "@" not in client._cached_client.headers.get("User-Agent", "")
     # Ensure settings.USER_AGENT is used, not hardcoded missing @
     from esg_lens.config import settings
 
@@ -154,3 +154,25 @@ async def test_http_client_uses_correct_headers_and_timeout(tmp_path, hishel_tem
     finally:
         await client.aclose()
         await hishel_temp_storage.close()
+
+
+@pytest.mark.asyncio
+async def test_contact_only_reaches_sec(tmp_path, monkeypatch):
+    client = AsyncHttpClient(cache_dir=str(tmp_path))
+    calls = []
+
+    async def capture(transport, method, url, **kwargs):
+        request = transport.build_request(method, url, **kwargs)
+        calls.append(request.headers["user-agent"])
+
+    monkeypatch.setattr(client, "_request_with_retry", capture)
+    try:
+        await client.get("https://data.sec.gov/test")
+        await client.get("https://www.sec.gov/test", force_refresh=True)
+        await client.get("https://notsec.gov/test")
+        await client.get("https://news.google.com/test", force_refresh=True)
+        assert calls[:2] == [client.user_agent] * 2
+        assert all("@" not in value for value in calls[2:])
+        assert not _is_retryable(httpx.ProxyError("403 Forbidden"))
+    finally:
+        await client.aclose()

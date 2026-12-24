@@ -177,10 +177,11 @@ class EdgarCollector(Collector):
                     try:
                         fallback = json.loads(cache_path.read_text(encoding="utf-8"))
                         mapping = self._build_mapping(fallback)
+                        self.partial_reason = "SEC issuer lookup failed, using stale mapping"
                     except Exception:
-                        return None
+                        raise e
                 else:
-                    return None
+                    raise
 
         if mapping is None:
             return None
@@ -202,8 +203,7 @@ class EdgarCollector(Collector):
 
         cik_padded = await self.get_cik(ticker_up, force_refresh=force_refresh)
         if not cik_padded:
-            log.warning("edgar_no_cik", ticker=ticker_up)
-            return []
+            raise ValueError(f"No SEC identifier for {ticker_up}")
 
         # Persist the resolved CIK. data_model.md defines companies.cik, but nothing was
         # writing it: yfinance has no CIK to supply and EDGAR resolved it per-run and threw it
@@ -231,9 +231,11 @@ class EdgarCollector(Collector):
             data = resp.json()
         except Exception as e:
             log.error("edgar_submissions_fetch_failed", ticker=ticker_up, cik=cik_padded, error=str(e))
-            return []
+            raise
 
-        filings = data.get("filings", {}).get("recent", {})
+        filings = data["filings"]["recent"]
+        if not isinstance(filings.get("form"), list):
+            raise ValueError("Invalid SEC recent filings")
         forms: list[str] = filings.get("form", [])
         accession_numbers: list[str] = filings.get("accessionNumber", [])
         filing_dates: list[str] = filings.get("filingDate", [])
@@ -247,6 +249,8 @@ class EdgarCollector(Collector):
         selected_indices: list[int] = []
         for idx, form in enumerate(forms):
             if form not in ("10-K", "8-K", "DEF 14A"):
+                continue
+            if since and idx < len(filing_dates) and filing_dates[idx] < since[:10]:
                 continue
             if per_form_count.get(form, 0) >= 5:
                 continue
@@ -264,7 +268,8 @@ class EdgarCollector(Collector):
             filing_date = filing_dates[idx] if idx < len(filing_dates) else None
             primary_doc = primary_docs[idx] if idx < len(primary_docs) else ""
 
-            if not accession or not primary_doc:
+            if not accession or not primary_doc or not filing_date:
+                self.partial_reason = "Incomplete SEC filing metadata"
                 continue
 
             accession_no_nodash = accession.replace("-", "")
@@ -295,11 +300,13 @@ class EdgarCollector(Collector):
                     log.warning("edgar_filing_not_found", ticker=ticker_up, url=filing_url, error=str(e))
                 else:
                     log.warning("edgar_filing_fetch_failed", ticker=ticker_up, url=filing_url, error=str(e))
+                self.partial_reason = "SEC filing download failed"
                 continue
 
             if form == "10-K":
                 sections = split_10k_items(html)
                 if not sections:
+                    self.partial_reason = "SEC filing sections missing"
                     log.warning("edgar_no_sections_found", ticker=ticker_up, accession=accession)
                     continue
                 for filing_section, section_text in sections.items():

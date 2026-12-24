@@ -20,7 +20,7 @@ Status records distinguish offline assertions from live validation. Source avail
 | COLL-01 | Verified offline: cache, refresh, retry, proxy routing and per-host limiter. | `collectors/; tests/integration/test_backfill.py; tests/unit/test_http_client.py` |
 | COLL-02 | Implemented; offline suite and code inspection support contract. | `collectors/; tests/integration/test_backfill.py; tests/unit/test_http_client.py` |
 | COLL-03 | Blocked live: GDELT domain excluded by published network policy; fixture contracts pass. | `collectors/; tests/integration/test_backfill.py; tests/unit/test_http_client.py` |
-| COLL-04 | Blocked live: SEC domains excluded and no real operator contact configured; fixture extraction passes. | `collectors/; tests/integration/test_backfill.py; tests/unit/test_http_client.py` |
+| COLL-04 | Blocked live: SEC proxy denied requests with operator contact supplied. [Failure reporting and fixture extraction verified](validation/2026-12-24.md). | `collectors/; tests/integration/test_backfill.py; tests/unit/test_http_client.py` |
 | COLL-05 | Blocked live: Yahoo domains excluded; fixture metadata/benchmark isolation passes. | `collectors/; tests/integration/test_backfill.py; tests/unit/test_http_client.py` |
 | COLL-06 | Implemented; offline suite and code inspection support contract. | `collectors/; tests/integration/test_backfill.py; tests/unit/test_http_client.py` |
 | COLL-07 | Implemented; offline suite and code inspection support contract. | `collectors/; tests/integration/test_backfill.py; tests/unit/test_http_client.py` |

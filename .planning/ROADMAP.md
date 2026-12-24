@@ -2,7 +2,7 @@
 
 **Approved 21 December 2026 · Active release v1.0 · Validation in progress**
 
-**Start here.** Finish the [Phase 1 environment checks](../docs/validation/2026-12-21.md), test the live collectors and expand the company sample. Start the search for external ratings immediately, alongside phases 1–3. The prototype works, but the last reported run had **0 of 50 required external rating pairs**.
+**Start here.** [December 24 verification](../docs/validation/2026-12-24.md) covers offline recovery, live RSS and the blocked providers. Restore the managed snapshot in a new instance and rerun the SEC, GDELT and Yahoo checks before closing phases 1 and 2. Start the search for external ratings immediately, alongside phases 1–3. The prototype works, but the last reported run had **0 of 50 required external rating pairs**.
 
 This checklist tracks the approved work. The [v1 acceptance matrix](../docs/v1-acceptance.md) tracks the original 54 requirements. Keep its IDs when reporting results. The phase numbers below apply to this plan only. Earlier phase numbers, percentages and scope exclusions are archived at the end.
 
@@ -21,13 +21,17 @@ Timing depends on provider access, data rights, human review and infrastructure.
 - [x] Audit the macOS source baseline, dependencies, configuration, logging, error paths and database integrity. Reproduce the 131 offline tests and verify the legacy RSS migration fix with 133 passing tests.
 - [x] Verify real CPU inference and two offline API starts with the cached models. Document setup and recovery in [model setup](../docs/model-setup.md).
 - [x] Verify the pinned Linux image build, Chromium checks, local Docker startup, cached offline inference and service recovery. See the [December 21 follow-up](../docs/validation/2026-12-21.md#docker-and-browser-follow-up).
+- [x] Restore the prepared dependencies and models in a clean GitHub Actions runner and verify offline API readiness.
 - [ ] Publish the prepared environment snapshot through setup and verify restoration in a fresh instance. Record versions, configuration hash and test results.
 
 ### 2. Verify live collectors
 
-- [ ] Run each provider separately and together. Record timestamps, response status, usable evidence or metadata, latency, errors and cached repeat behavior. Distinguish a successful empty response from a failure.
-- [ ] Improve Google News RSS queries and duplicate handling. Verify GDELT queries, rate limits, retries and backoff (COLL-03).
-- [ ] Configure a real SEC operator contact and user agent outside Git. Verify EDGAR filing extraction and SEC litigation notices against the correct companies (COLL-04).
+- [x] Run AAPL and XOM individually by provider and together, repeat the batch and force a Yahoo refresh. Save the [32 observations](../docs/validation/2026-12-24.json).
+- [ ] Repeat with the provider hosts allowed. Record timestamps, response status, usable evidence or metadata, latency, errors and cached repeat behavior. Distinguish a successful empty response from a failure.
+- [x] Include multiple issuer aliases in Google News RSS queries and verify zero new rows on repeat.
+- [ ] Verify GDELT queries, rate limits, retries and backoff (COLL-03).
+- [x] Supply a real operator contact at runtime for SEC requests only.
+- [ ] Verify EDGAR filing extraction and SEC litigation notices against the correct companies (COLL-04).
 - [ ] Diagnose Yahoo Finance metadata failures, test cache and forced refresh behavior, and assess alternative providers (COLL-05).
 - [ ] Test provider fallback, freshness indicators, source monitoring, aliases and subsidiaries. Document remaining restrictions. Leave blocked live checks open until verified.
 

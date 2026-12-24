@@ -105,3 +105,24 @@ async def test_litigation_without_alias_does_not_claim_empty_live_feed(db_conn):
                           (collector.last_run_id,)).fetchone()
     assert row["status"] == "failed"
     assert "issuer name" in row["error"]
+
+
+@pytest.mark.asyncio
+async def test_issuer_and_subsidiary_search_uses_active_database(db_conn, monkeypatch):
+    from esg_lens.collectors.gdelt import GdeltCollector
+    from esg_lens.db.repositories import CompanyRepo
+    CompanyRepo(db_conn).upsert("GOOG", "Alphabet Inc.")
+    db_conn.execute("INSERT INTO company_aliases(ticker,alias,alias_type) VALUES(?,?,?)",
+                    ("GOOG", "Google", "brand"))
+    gdelt = GdeltCollector()
+    gdelt.conn = db_conn
+    assert set(gdelt._resolve_aliases("GOOG")) == {"Alphabet Inc.", "Google"}
+    queries = []
+
+    async def get(url, **kwargs):
+        queries.append(kwargs["params"]["q"])
+        return httpx.Response(200, text="<rss><channel/></rss>")
+
+    monkeypatch.setattr(RSSCollector, "http", SimpleNamespace(get=get))
+    await GoogleNewsCollector().safe_fetch(db_conn, "GOOG")
+    assert '"Google" OR "Alphabet Inc."' in queries[0]

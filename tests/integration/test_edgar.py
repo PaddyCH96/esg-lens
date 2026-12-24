@@ -176,3 +176,28 @@ def test_edgar_file_contains_required_strings():
     assert "get_http_client" in src
     assert "AsyncClient" not in src or src.count("httpx.AsyncClient") == 0
 
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("stage", ["lookup", "submissions", "download", "outside_window"])
+async def test_edgar_failed_requests_are_not_empty_feeds(
+    stage, db_conn, tmp_path, monkeypatch, edgar_company_tickers, edgar_submissions
+):
+    from esg_lens.config import settings
+    from esg_lens.collectors import edgar
+
+    monkeypatch.setattr(settings, "CACHE_DIR", str(tmp_path))
+    async def get(url, **kwargs):
+        if "company_tickers" in url and stage != "lookup":
+            return httpx.Response(200, json=edgar_company_tickers)
+        if "submissions" in url and stage != "submissions":
+            return httpx.Response(200, json=edgar_submissions)
+        raise httpx.ProxyError("403 Forbidden")
+
+    monkeypatch.setattr(edgar.get_http_client(), "get", get)
+    collector = EdgarCollector()
+    since = "2099-01-01" if stage == "outside_window" else None
+    assert await collector.safe_fetch(db_conn, "AAPL", since) == []
+    row = db_conn.execute("SELECT status FROM collection_runs WHERE id=?",
+                          (collector.last_run_id,)).fetchone()
+    assert row[0] == ("ok" if stage == "outside_window" else "failed")
