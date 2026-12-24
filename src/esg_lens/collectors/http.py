@@ -3,7 +3,7 @@
 Replaces the hand-rolled JSON file cache and per-host lock.
 
 - User-Agent read from settings.USER_AGENT (must contain @, validated by pydantic)
-- Per-host token bucket reading limits from config/sources.yaml (sec.gov 10/s, GDELT 1/s)
+- Per-host token bucket reading limits from config/sources.yaml (sec.gov 10/s, GDELT 0.2/s)
 - Tenacity retry only on 429 and 500,502,503,504 plus network errors
 - Hishel AsyncCacheTransport + AsyncSqliteStorage with FilterPolicy forcing 24h storage of 200s
 - force_refresh bypass via Cache-Control: no-cache header
@@ -19,9 +19,15 @@ from typing import Any
 import httpx
 import structlog
 import yaml
-from hishel import AsyncSqliteStorage, BaseFilter, FilterPolicy, Request, Response
+from hishel import AsyncSqliteStorage, BaseFilter, FilterPolicy, Response
 from hishel.httpx import AsyncCacheTransport
-from tenacity import AsyncRetrying, before_sleep_log, retry_if_exception, stop_after_attempt, wait_exponential
+from tenacity import (
+    AsyncRetrying,
+    before_sleep_log,
+    retry_if_exception,
+    stop_after_attempt,
+    wait_exponential,
+)
 
 from esg_lens.config import CONFIG_DIR, settings
 
@@ -35,8 +41,8 @@ _DEFAULT_RATES: dict[str, float] = {
     "sec.gov": 10,
     "www.sec.gov": 10,
     "data.sec.gov": 10,
-    "api.gdeltproject.org": 1,
-    "gdelt": 1,
+    "api.gdeltproject.org": 0.2,
+    "gdelt": 0.2,
 }
 
 
@@ -50,7 +56,7 @@ def _load_rates() -> dict[str, float]:
             if isinstance(rl, dict) and rl:
                 # Normalise to float rates
                 return {str(k): float(v) for k, v in rl.items()}
-        except Exception as e:
+        except (OSError, TypeError, ValueError, AttributeError, yaml.YAMLError) as e:
             log.warning("sources_yaml_load_failed", error=str(e))
     return dict(_DEFAULT_RATES)
 
@@ -170,6 +176,8 @@ _RETRY_STATUS = {429, 500, 502, 503, 504}
 
 
 def _is_retryable(exc: BaseException) -> bool:
+    if isinstance(exc, httpx.ProxyError) and "403" in str(exc):
+        return False
     if isinstance(exc, httpx.HTTPStatusError):
         return exc.response.status_code in _RETRY_STATUS
     return isinstance(exc, (httpx.RequestError, httpx.ConnectError, httpx.ReadTimeout))
@@ -212,7 +220,7 @@ class AsyncHttpClient:
         self.user_agent: str = settings.USER_AGENT
         if "@" not in self.user_agent:
             raise ValueError("USER_AGENT must contain a contact email (SEC EDGAR requirement)")
-        log.info("http_client_init", user_agent=self.user_agent)
+        log.info("http_client_init")
 
         self._rates = _load_rates()
         cache_path = Path(cache_dir) if cache_dir else Path(settings.CACHE_DIR) / "http.sqlite"
@@ -237,7 +245,7 @@ class AsyncHttpClient:
         )
 
         headers = {
-            "User-Agent": settings.USER_AGENT,
+            "User-Agent": "ESG-Lens/0.1.0",
             "Accept-Encoding": "gzip, deflate",
         }
         timeout = httpx.Timeout(30.0)
@@ -281,6 +289,9 @@ class AsyncHttpClient:
         merged: dict[str, str] = {}
         if headers:
             merged.update(headers)
+        host = httpx.URL(url).host
+        if host == "sec.gov" or host.endswith(".sec.gov"):
+            merged["User-Agent"] = self.user_agent
         if force_refresh:
             merged["Cache-Control"] = "no-cache"
             # Bypass hishel cache entirely — use bypass client so second GET after force_refresh is not from cache

@@ -7,8 +7,8 @@ and defaults to OFF. Must be set on EVERY connection.
 from __future__ import annotations
 
 import sqlite3
+from collections.abc import Generator
 from pathlib import Path
-from typing import Generator
 
 from esg_lens.config import settings
 
@@ -47,7 +47,7 @@ def _allow_rss_sources(conn: sqlite3.Connection, schema: str) -> None:
                 return
             # Older DDL mentions 'rss' in a comment even when the CHECK excludes it.
             ddl_text = " ".join(line.partition("--")[0] for line in table["sql"].splitlines())
-            if all(name in ddl_text for name in ("'rss'", "'google_rss'", "'sec_litigation'")):
+            if all(name in ddl_text for name in ("'rss'", "'google_rss'", "'sec_litigation'", "'gdelt_bulk'")):
                 return
             ddl = schema.split("CREATE TABLE IF NOT EXISTS raw_documents (", 1)[1].split(");", 1)[0]
             # The column set is unchanged. Name columns so copy order is independent of DDL order.

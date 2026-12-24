@@ -2,7 +2,7 @@
 
 **Approved 21 December 2026 · Active release v1.0 · Validation in progress**
 
-**Start here.** Finish the [Phase 1 environment checks](../docs/validation/2026-12-21.md), test the live collectors and expand the company sample. Start the search for external ratings immediately, alongside phases 1–3. The prototype works, but the last reported run had **0 of 50 required external rating pairs**.
+**Start here.** [December 24 verification](../docs/validation/2026-12-24.md) covers offline recovery, live RSS, Yahoo metadata and the two blocked providers. Phase 1 passed using the approved clean GitHub runner alternative. Continue Phase 2 provider verification. Start the search for external ratings immediately, alongside phases 1–3. The prototype works, but the last reported run had **0 of 50 required external rating pairs**.
 
 This checklist tracks the approved work. The [v1 acceptance matrix](../docs/v1-acceptance.md) tracks the original 54 requirements. Keep its IDs when reporting results. The phase numbers below apply to this plan only. Earlier phase numbers, percentages and scope exclusions are archived at the end.
 
@@ -21,15 +21,21 @@ Timing depends on provider access, data rights, human review and infrastructure.
 - [x] Audit the macOS source baseline, dependencies, configuration, logging, error paths and database integrity. Reproduce the 131 offline tests and verify the legacy RSS migration fix with 133 passing tests.
 - [x] Verify real CPU inference and two offline API starts with the cached models. Document setup and recovery in [model setup](../docs/model-setup.md).
 - [x] Verify the pinned Linux image build, Chromium checks, local Docker startup, cached offline inference and service recovery. See the [December 21 follow-up](../docs/validation/2026-12-21.md#docker-and-browser-follow-up).
-- [ ] Publish the prepared environment snapshot through setup and verify restoration in a fresh instance. Record versions, configuration hash and test results.
+- [x] Restore the prepared dependencies and models in a clean GitHub Actions runner and verify offline API readiness.
+- [x] Record [versions, configuration hash and test results](../docs/validation/2026-12-24.md#github-actions-recovery) on the fresh runner.
+
+The approved recovery alternative replaces the managed snapshot requirement for Phase 1. Codex snapshot publication and restoration remain unverified.
 
 ### 2. Verify live collectors
 
-- [ ] Run each provider separately and together. Record timestamps, response status, usable evidence or metadata, latency, errors and cached repeat behavior. Distinguish a successful empty response from a failure.
-- [ ] Improve Google News RSS queries and duplicate handling. Verify GDELT queries, rate limits, retries and backoff (COLL-03).
-- [ ] Configure a real SEC operator contact and user agent outside Git. Verify EDGAR filing extraction and SEC litigation notices against the correct companies (COLL-04).
-- [ ] Diagnose Yahoo Finance metadata failures, test cache and forced refresh behavior, and assess alternative providers (COLL-05).
-- [ ] Test provider fallback, freshness indicators, source monitoring, aliases and subsidiaries. Document remaining restrictions. Leave blocked live checks open until verified.
+- [x] Run AAPL and XOM individually by provider and together, repeat the batch and force a Yahoo refresh. Save the [32 observations](../docs/validation/2026-12-24.json).
+- [x] Repeat with SEC and the approved Google News RSS and GDELT bulk alternatives. [Record provider results](../docs/validation/2026-12-24.md#gdelt-fallback-and-issuer-checks) and distinguish empty feeds from failures.
+- [x] Include multiple issuer aliases in Google News RSS queries and verify zero new rows on repeat.
+- [x] Use Google News RSS and GDELT bulk as the approved DOC outage fallback (COLL-03). DOC rate limits, retries and backoff have fixture coverage. Live DOC query acceptance remains unverified.
+- [x] Supply a real operator contact at runtime for SEC requests only.
+- [x] Check SEC filing extraction and litigation RSS (COLL-04). Both litigation results were empty. A fixture verifies positive issuer matching.
+- [x] Verify Yahoo metadata, cache hits and forced refresh for both issuers with yfinance 0.2.66 and assess SEC identity fallback (COLL-05). See [runner results](../docs/validation/2026-12-24.md#updated-provider-and-recovery-results).
+- [x] Verify RSS fallback during GDELT failures, metadata freshness, source monitoring and registered subsidiary aliases. Automatic subsidiary discovery remains unsupported.
 
 ### 3. Expand coverage
 

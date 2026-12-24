@@ -6,7 +6,6 @@ import pytest
 
 from esg_lens.collectors.edgar import EdgarCollector, split_10k_items
 
-
 FIXTURE_HTML = Path("tests/fixtures/edgar_10k_item1_excerpt.html").read_text() if Path("tests/fixtures/edgar_10k_item1_excerpt.html").exists() else ""
 
 
@@ -115,10 +114,10 @@ def test_split_filters_only_item1_and_1a():
     assert "Business content" in result["Item 1"]
 
 
-def test_cik_zero_pad():
-    collector = EdgarCollector()
-    # build mapping returns raw cik_str, get_cik zero-pads — test mapping vs pad
-    raw = "320193"
-    padded = raw.zfill(10)
-    assert padded == "0000320193"
-    assert len(padded) == 10
+@pytest.mark.asyncio
+async def test_cik_zero_pad(tmp_path, monkeypatch):
+    from esg_lens.config import settings
+
+    monkeypatch.setattr(settings, "CACHE_DIR", str(tmp_path))
+    (tmp_path / "company_tickers.json").write_text('{"0":{"ticker":"AAPL","cik_str":320193}}')
+    assert await EdgarCollector().get_cik("AAPL") == "0000320193"

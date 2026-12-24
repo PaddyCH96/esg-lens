@@ -176,9 +176,11 @@ async def test_live_shaped_success_is_parsed(conn):
 
 @respx.mock
 @pytest.mark.asyncio
-async def test_partial_rejection_keeps_what_succeeded(conn):
+async def test_partial_rejection_keeps_what_succeeded(conn, monkeypatch):
     """One refused chunk must not discard documents an earlier chunk already returned, and must
     not fail the whole collection. This is the half of the guard that was right."""
+    monkeypatch.setattr("esg_lens.collectors.gdelt.build_theme_queries",
+                        lambda *_: [("E", "first"), ("G", "second")])
     responses = [
         httpx.Response(
             200,
@@ -194,13 +196,36 @@ async def test_partial_rejection_keeps_what_succeeded(conn):
     respx.get(url__regex=GDELT_RE).mock(side_effect=responses)
 
     col = GdeltCollector()
-    # Two aliases force two queries under the current construction.
     docs = await col.safe_fetch(conn, "AAPL", force_refresh=True)
 
     row = conn.execute(
         "SELECT status FROM collection_runs WHERE ticker='AAPL' AND source='gdelt'"
     ).fetchone()
-    if docs:
-        assert row["status"] == "ok", "partial success must not be recorded as total failure"
-    else:
-        assert row["status"] == "failed"
+    assert docs
+    assert row["status"] == "partial"
+
+
+@pytest.mark.asyncio
+async def test_late_http_failure_retains_earlier_documents(conn, monkeypatch):
+    monkeypatch.setattr("esg_lens.collectors.gdelt.build_theme_queries",
+                        lambda *_: [("E", "first"), ("G", "second")])
+
+    async def get(url, **kwargs):
+        if kwargs["params"]["query"] == "first":
+            return httpx.Response(200, text=_text("gdelt_live_artlist.json"))
+        raise httpx.ReadTimeout("deadline")
+
+    from types import SimpleNamespace
+    monkeypatch.setattr("esg_lens.collectors.gdelt.get_http_client", lambda: SimpleNamespace(get=get))
+    collector = GdeltCollector()
+    assert await collector.safe_fetch(conn, "AAPL")
+    row = conn.execute("SELECT status,n_fetched,error FROM collection_runs").fetchone()
+    assert row["status"] == "partial" and row["n_fetched"] > 0
+    assert "incomplete" in row["error"]
+
+
+def test_missing_config_respects_gdelt_limit(tmp_path, monkeypatch):
+    from esg_lens.collectors import http
+    monkeypatch.setattr(http, "CONFIG_DIR", tmp_path)
+    rates = http._load_rates()
+    assert 0 < http._get_rate_for_host("api.gdeltproject.org", rates) <= 0.2

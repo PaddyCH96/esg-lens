@@ -4,14 +4,15 @@ from __future__ import annotations
 
 import asyncio
 import json
+import math
 import sqlite3
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import structlog
 import yfinance as yf
 
-from esg_lens.db.repositories import CompanyRepo
 from esg_lens.config import settings
+from esg_lens.db.repositories import CompanyRepo
 
 log = structlog.get_logger(__name__)
 
@@ -75,6 +76,25 @@ def alias_variants(legal_name: str | None, short_name: str | None) -> list[tuple
     return list(variants)
 
 
+def _external_rating(sustainability):
+    """Only accept an explicitly labelled, finite total ESG rating."""
+    if isinstance(sustainability, dict):
+        items = sustainability.items()
+    elif hasattr(sustainability, "iterrows"):
+        items = sustainability.iterrows()
+    else:
+        return None
+    for key, value in items:
+        if str(key).casefold() != "totalesg":
+            continue
+        try:
+            rating = float(value.iloc[0] if hasattr(value, "iloc") else value)
+        except (IndexError, TypeError, ValueError, OverflowError):
+            return None
+        return rating if math.isfinite(rating) else None
+    return None
+
+
 class YFinanceMetadataProvider:
     """yfinance metadata provider using asyncio.to_thread to avoid blocking event loop.
 
@@ -91,16 +111,8 @@ class YFinanceMetadataProvider:
     ) -> dict | None:
         """Fetch yfinance metadata for ticker and upsert into companies + company_aliases.
 
-        Implements sync helper _sync_fetch that instantiates yfinance.Ticker(ticker)
-        and reads t.info property with try except returning {} on exception, and
-        t.sustainability DataFrame or t.get_sustainability() fallback with try except
-        returning None, then wrapped via await asyncio.to_thread with asyncio.wait_for timeout 15s.
-        Handles None empty info where shortName missing returns None and logs structlog yfinance_no_info.
-        On success upserts into companies via CompanyRepo using fields name from shortName or longName,
-        sector industry country currency market_cap exchange, cik zero-padded,
-        external_esg_score extracted only from sustainability DataFrame by searching index for totalEsg
-        row and taking iloc 0 0 value if DataFrame not empty, setting external_esg_provider to yfinance
-        only when value present, never feed into esg_signals.
+        Cached metadata is reused until expiry unless forced. A missing rating
+        does not prevent the company name and aliases from being stored.
         """
         ticker_up = ticker.upper()
         existing = CompanyRepo(conn).get(ticker_up)
@@ -108,8 +120,8 @@ class YFinanceMetadataProvider:
             try:
                 fetched = datetime.fromisoformat(existing['fetched_at'])
                 if fetched.tzinfo is None:
-                    fetched = fetched.replace(tzinfo=timezone.utc)
-                age = (datetime.now(timezone.utc) - fetched).total_seconds()
+                    fetched = fetched.replace(tzinfo=UTC)
+                age = (datetime.now(UTC) - fetched).total_seconds()
                 if 0 <= age < settings.METADATA_TTL_DAYS * 86400:
                     return {'info': json.loads(existing['metadata_json']), 'sustainability': None,
                             'external_esg_score': existing['external_esg_score'], 'cached': True}
@@ -117,43 +129,30 @@ class YFinanceMetadataProvider:
                 pass
 
         def _sync_fetch():
-            try:
-                t = yf.Ticker(ticker_up)
-                # t.info property with try except returning {} on exception
-                try:
-                    info = t.info
-                    if info is None:
-                        info = {}
-                except Exception:
-                    info = {}
-                # t.sustainability DataFrame or t.get_sustainability() fallback
-                sust = None
-                try:
-                    sust = getattr(t, "sustainability", None)
-                    if sust is None and hasattr(t, "get_sustainability"):
-                        try:
-                            sust = t.get_sustainability()
-                        except Exception:
-                            sust = None
-                    # Handle callable
-                    if callable(sust):
-                        try:
-                            sust = sust()
-                        except Exception:
-                            sust = None
-                except Exception:
-                    sust = None
-                return info, sust
-            except Exception:
+            ticker_data = yf.Ticker(ticker_up)
+            info = ticker_data.info or {}
+            if not info:
                 return {}, None
+            try:
+                sust = getattr(ticker_data, "sustainability", None)
+                if sust is None:
+                    sust = getattr(ticker_data, "get_sustainability", None)
+                if callable(sust):
+                    sust = sust()
+            except Exception as exc:  # noqa: BLE001 - optional third-party rating must not discard metadata
+                log.warning("yfinance_rating_unavailable", ticker=ticker_up, reason=type(exc).__name__)
+                sust = None
+            return info, sust
 
         try:
             info, sust = await asyncio.wait_for(asyncio.to_thread(_sync_fetch), timeout=15)
-        except asyncio.TimeoutError:
+        except TimeoutError:
+            self.failure = "TimeoutError"
             log.warning("yfinance_timeout", ticker=ticker_up)
             return None
-        except Exception as e:
-            log.warning("yfinance_fetch_failed", ticker=ticker_up, error=str(e))
+        except Exception as e:  # noqa: BLE001 - provider errors must not leak URLs or stop the job
+            self.failure = type(e).__name__
+            log.warning("yfinance_fetch_failed", ticker=ticker_up, reason=self.failure)
             return None
 
         if not info or (not info.get("shortName") and not info.get("longName")):
@@ -171,68 +170,12 @@ class YFinanceMetadataProvider:
         cik_raw = info.get("cik")
         cik = str(cik_raw).zfill(10) if cik_raw else None
 
-        # external_esg_score extracted only from sustainability DataFrame by searching index for totalEsg
-        external_esg_score: float | None = None
-        external_esg_provider: str | None = None
-        if sust is not None:
-            try:
-                val = None
-                # pandas DataFrame path
-                if hasattr(sust, "index") and hasattr(sust, "loc"):
-                    try:
-                        if "totalEsg" in sust.index:
-                            row = sust.loc["totalEsg"]
-                            if hasattr(row, "iloc"):
-                                try:
-                                    val = row.iloc[0]
-                                except Exception:
-                                    val = row.values[0] if hasattr(row, "values") else float(row)
-                            elif hasattr(row, "values"):
-                                val = row.values[0]
-                            else:
-                                val = float(row)
-                        # also try lower case
-                        elif "totalEsg" in [str(x) for x in sust.index]:
-                            for idx in sust.index:
-                                if str(idx).lower() == "totalesg":
-                                    row = sust.loc[idx]
-                                    if hasattr(row, "iloc"):
-                                        val = row.iloc[0]
-                                    else:
-                                        val = float(row)
-                                    break
-                    except Exception:
-                        pass
-                elif isinstance(sust, dict):
-                    if "totalEsg" in sust:
-                        val = sust["totalEsg"]
-                    elif "totalEsg" in [k.lower() for k in sust.keys()]:
-                        for k, v in sust.items():
-                            if k.lower() == "totalesg":
-                                val = v
-                                break
-                # Handle DataFrame where sustainability is transposed or column oriented
-                if val is None and hasattr(sust, "iloc"):
-                    try:
-                        # fallback: take first numeric value where index contains totalEsg string in any column
-                        if not sust.empty:
-                            # Try to find totalEsg in index or columns
-                            pass
-                    except Exception:
-                        pass
-
-                if val is not None:
-                    try:
-                        external_esg_score = float(val)
-                        external_esg_provider = "yfinance"
-                    except Exception:
-                        external_esg_score = None
-            except Exception as e:
-                log.warning("yfinance_sustainability_parse_failed", ticker=ticker_up, error=str(e))
+        external_esg_score = _external_rating(sust)
+        external_esg_provider = "yfinance" if external_esg_score is not None else None
 
         # Upsert into companies via CompanyRepo — external_esg_score isolated to companies never to signals
         repo = CompanyRepo(conn)
-        now = datetime.now(timezone.utc).isoformat()
+        now = datetime.now(UTC).isoformat()
         fields: dict = {}
         if sector:
             fields["sector"] = sector
@@ -245,8 +188,8 @@ class YFinanceMetadataProvider:
         if market_cap is not None:
             try:
                 fields["market_cap"] = int(market_cap)
-            except Exception:
-                pass
+            except (ValueError, TypeError, OverflowError):
+                log.warning("invalid_market_cap", ticker=ticker_up)
         if exchange:
             fields["exchange"] = exchange
         if cik:
@@ -260,7 +203,7 @@ class YFinanceMetadataProvider:
 
         try:
             repo.upsert(ticker_up, name, **fields)
-        except Exception as e:
+        except sqlite3.Error as e:
             log.warning("yfinance_company_upsert_failed", ticker=ticker_up, error=str(e))
             return None
 
@@ -268,18 +211,15 @@ class YFinanceMetadataProvider:
         legal_name = info.get("longName") or name
         short_name = info.get("shortName")
         variants = alias_variants(legal_name, short_name)
-        for alias, alias_type in variants:
-            try:
-                conn.execute(
-                    "INSERT OR IGNORE INTO company_aliases (ticker, alias, alias_type) VALUES (?,?,?)",
-                    (ticker_up, alias, alias_type),
-                )
-            except Exception as e:
-                log.warning("alias_insert_failed", ticker=ticker_up, alias=alias, error=str(e))
         try:
-            conn.commit()
-        except Exception:
-            pass
+            with conn:
+                conn.executemany(
+                    "INSERT OR IGNORE INTO company_aliases (ticker, alias, alias_type) VALUES (?,?,?)",
+                    [(ticker_up, alias, alias_type) for alias, alias_type in variants],
+                )
+        except sqlite3.Error:
+            log.exception("alias_insert_failed", ticker=ticker_up)
+            return None
 
         return {
             "info": info,
@@ -298,17 +238,16 @@ yfinance_collector = YFinanceMetadataProvider()
 
 # Also expose CompanyMetadata dataclass for legacy import path
 from dataclasses import dataclass
-from typing import Optional
 
 
 @dataclass
 class CompanyMetadata:
     ticker: str
     name: str
-    sector: Optional[str] = None
-    industry: Optional[str] = None
-    country: Optional[str] = None
-    market_cap: Optional[int] = None
-    currency: Optional[str] = None
-    cik: Optional[str] = None
+    sector: str | None = None
+    industry: str | None = None
+    country: str | None = None
+    market_cap: int | None = None
+    currency: str | None = None
+    cik: str | None = None
 

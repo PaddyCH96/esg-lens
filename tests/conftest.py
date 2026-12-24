@@ -1,8 +1,5 @@
-"""Test fixtures — in-memory SQLite + config overrides."""
+"""Test fixtures — temporary SQLite + config overrides."""
 
-import sqlite3
-import tempfile
-from pathlib import Path
 
 import pytest
 from hishel import AsyncSqliteStorage
@@ -24,32 +21,25 @@ def hishel_temp_storage(tmp_path):
 
 
 @pytest.fixture()
-def db_conn():
-    """In-memory DB with schema applied and required pragmas."""
-    from esg_lens.db.engine import get_connection
+def db_conn(tmp_path):
+    """Use the same schema and connection pragmas as the application."""
+    from contextlib import closing
 
-    # Use temp file so WAL/foreign_keys pragmas are testable
-    with tempfile.NamedTemporaryFile(suffix=".db", delete=False) as tf:
-        db_path = Path(tf.name)
+    from esg_lens.db.engine import get_connection, init_db
 
-    # Import here to avoid circular
-    from pathlib import Path as _P
+    with closing(get_connection(init_db(tmp_path / "test.db"))) as conn:
+        yield conn
 
-    schema_path = _P(__file__).resolve().parents[1] / "src" / "esg_lens" / "db" / "schema.sql"
-    schema_sql = schema_path.read_text(encoding="utf-8")
 
-    conn = sqlite3.connect(str(db_path), check_same_thread=False)
-    conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA foreign_keys = ON;")
-    conn.execute("PRAGMA journal_mode = WAL;")
-    conn.executescript(schema_sql)
-    conn.commit()
-    yield conn
-    conn.close()
-    db_path.unlink(missing_ok=True)
-    # WAL files
-    for suffix in ("-wal", "-shm"):
-        (Path(str(db_path) + suffix)).unlink(missing_ok=True)
+@pytest.fixture(autouse=True)
+async def isolated_cache(tmp_path, monkeypatch):
+    from esg_lens.collectors import http
+
+    monkeypatch.setattr(settings, "CACHE_DIR", str(tmp_path / "cache"))
+    monkeypatch.setattr(http, "_client", None)
+    yield
+    if http._client is not None:
+        await http._client.aclose()
 
 
 @pytest.fixture(autouse=True)

@@ -1,8 +1,8 @@
 """Unit tests for NewsAPI flagged-off collector — must return [] without network when disabled."""
 
+import httpx
 import pytest
 import respx
-import httpx
 
 from esg_lens.collectors.newsapi import NewsApiCollector
 from esg_lens.config import settings

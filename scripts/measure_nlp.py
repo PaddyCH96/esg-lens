@@ -3,8 +3,9 @@ import argparse
 import json
 import time
 from contextlib import closing
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
+
 from esg_lens.config import get_scoring_config
 from esg_lens.db.engine import get_connection
 from esg_lens.nlp.pipeline import SignalPipeline
@@ -23,9 +24,9 @@ def main():
         raise RuntimeError('Collect at least 50 AAPL headlines before measuring')
     model_registry.warm()
     pipeline = SignalPipeline(model_registry, get_scoring_config())
-    pipeline.analyze(documents[:1], aliases, datetime.now(timezone.utc))
+    pipeline.analyze(documents[:1], aliases, datetime.now(UTC))
     start = time.perf_counter()
-    signals = pipeline.analyze(documents, aliases, datetime.now(timezone.utc))
+    signals = pipeline.analyze(documents, aliases, datetime.now(UTC))
     elapsed = time.perf_counter() - start
     result = {'documents': len(signals), 'elapsed_seconds': elapsed,
               'target_seconds': 10, 'passed': elapsed < 10,

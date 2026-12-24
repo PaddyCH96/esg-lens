@@ -3,7 +3,7 @@
 import json
 from collections import Counter
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from esg_lens.nlp.pipeline import signal_version, source_tier
 from esg_lens.scoring.aggregate import pillar_penalty, pillar_score
@@ -35,7 +35,7 @@ def store_score(conn, ticker, documents, start, end, cfg, job_id, sources):
             continue
         published = datetime.fromisoformat(doc["published_at"])
         if published.tzinfo is None:
-            published = published.replace(tzinfo=timezone.utc)
+            published = published.replace(tzinfo=UTC)
         recent = recency_weight(max(0, (end - published).total_seconds()) / 86400,
                                 cfg.half_life[doc["doc_type"]])
         w_ev = evidence_weight(signal["weight_source"], recent, signal["relevance"])

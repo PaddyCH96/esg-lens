@@ -10,6 +10,7 @@ import math
 from contextlib import closing
 from datetime import date
 from pathlib import Path
+
 from esg_lens.db.engine import get_connection
 from scripts.sensitivity import spearman
 

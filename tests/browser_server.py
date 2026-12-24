@@ -2,6 +2,7 @@
 import runpy
 from datetime import timedelta
 from pathlib import Path
+
 from esg_lens.api.main import create_app
 from esg_lens.jobs import runner
 from esg_lens.nlp import pipeline

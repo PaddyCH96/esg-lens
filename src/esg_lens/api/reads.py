@@ -1,11 +1,13 @@
 """Read-only application queries, separate from HTTP route orchestration."""
 import json
-from datetime import date, datetime, timedelta, timezone
+import re
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
+
 from fastapi import HTTPException
+
 from esg_lens.config import PROJECT_ROOT, get_scoring_config, settings
 from esg_lens.nlp.pipeline import signal_version
-import re
 
 PREFIX = "/api/v1"
 
@@ -73,7 +75,7 @@ def company_score(ticker: str, conn, include_evidence: bool = True,
         evidence["top_contributors"] = snapshot.get("top_contributors", [])[:evidence_limit]
     computed = datetime.fromisoformat(row["computed_at"])
     if computed.tzinfo is None:
-        computed = computed.replace(tzinfo=timezone.utc)
+        computed = computed.replace(tzinfo=UTC)
     return {"ticker": row["ticker"],
             "company": {k: company[k] for k in ("name", "sector", "industry", "country", "market_cap")},
             "score": {"composite": row["composite_score"], "status": row["status"], "confidence": row["confidence"],
@@ -87,7 +89,7 @@ def company_score(ticker: str, conn, include_evidence: bool = True,
             "methodology": {"version": row["methodology_version"], "config_hash": row["config_hash"],
                             "docs_url": f"{PREFIX}/methodology"},
             "computed_at": row["computed_at"],
-            "is_stale": (datetime.now(timezone.utc) - computed > timedelta(days=settings.RETENTION_DAYS)
+            "is_stale": (datetime.now(UTC) - computed > timedelta(days=settings.RETENTION_DAYS)
                          or row["config_hash"] != get_scoring_config().config_hash)}
 
 

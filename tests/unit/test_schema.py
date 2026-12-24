@@ -26,6 +26,7 @@ def test_pragmas():
     # WAL and foreign_keys must be set (per-connection)
     import tempfile
     from pathlib import Path
+
     from esg_lens.db.engine import get_connection, init_db
 
     with tempfile.TemporaryDirectory() as td:
@@ -45,7 +46,9 @@ def test_schema_diff_against_data_model():
 
     schema = (Path(__file__).resolve().parents[2] / "src" / "esg_lens" / "db" / "schema.sql").read_text()
     # Minimal check: all load-bearing CHECKs are present
-    assert "CHECK (source IN ('gdelt','edgar','yfinance','newsapi','rss','google_rss','sec_litigation'))" in schema
+    allowed = "CHECK (source IN ('gdelt','edgar','yfinance','newsapi','rss','google_rss','sec_litigation','gdelt_bulk'))"
+    assert allowed in schema
+    assert allowed in (Path(__file__).resolve().parents[2] / "docs/data_model.md").read_text()
     assert "CHECK (status IN ('ok','insufficient_data','failed'))" in schema
     assert "CHECK (status IN ('queued','running','done','partial','failed','cancelled'))" in schema
     assert "ON DELETE SET NULL" in schema

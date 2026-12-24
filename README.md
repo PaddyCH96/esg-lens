@@ -85,6 +85,18 @@ can return Google wrapper links. Evidence identifies those links and records the
 when available. The score response includes the earliest and latest stored dates for each
 source. The analysis window can be wider than the evidence the feed actually returned.
 
+For key-free news collection, use `"sources": ["google_rss", "gdelt_bulk"]`.
+This skips the GDELT DOC search API. Selecting `gdelt` automatically adds both
+feeds if search fails or returns partial results. Each selected source runs once
+per company. A successful empty search does not trigger fallback. Check
+`/api/v1/sources/health` for the separate provider outcomes.
+
+GDELT bulk reads the latest 15-minute English Global Knowledge Graph (GKG)
+batch. It matches issuer names and tickers in page titles. Its timestamp is
+the GDELT observation time. It does not backfill a historical lookback window.
+A batch may contain no matching headlines. Google News can still supply evidence
+if both GDELT services are unavailable.
+
 Results can be partial when a source fails. The job response shows which tickers were affected. The portfolio average gives equal weight to companies with a score.
 
 ## Tests and validation
@@ -235,8 +247,6 @@ that composites are comparable across sectors. Warmed processing of 50 collected
 headlines took **3.46 seconds on CPU**, below the original 10-second target.
 
 There were **zero paired external ratings**; external correlation is **unavailable**
-and the mandatory benchmark gate remains blocked. Live GDELT/SEC/Yahoo validation
-is also blocked by this environment's published domain policy; SEC additionally
-needs a real operator contact. Browser smoke checks passed without overwriting
+and the mandatory benchmark gate remains blocked. The later [December 24 validation](docs/validation/2026-12-24.md) verified SEC and Yahoo through GitHub Actions. GDELT DOC timed out. Browser smoke checks passed without overwriting
 the published recording. [Dated report](docs/validation/2026-12-18.json) includes
 company confidence, coverage, configuration hash, timings and missing data.
