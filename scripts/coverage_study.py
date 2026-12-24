@@ -2,6 +2,7 @@
 import argparse
 import asyncio
 import csv
+import hashlib
 import json
 from contextlib import closing
 from dataclasses import asdict
@@ -117,6 +118,11 @@ def main():
     parser.add_argument("--directory", type=Path, default=ROOT)
     args = parser.parse_args()
     args.directory.mkdir(parents=True, exist_ok=True)
+    manifest = args.directory / "sample.sha256"
+    digest = hashlib.sha256(SAMPLE.read_bytes()).hexdigest()
+    if manifest.exists() and manifest.read_text() != digest:
+        raise ValueError("Sample changed. Use a fresh directory.")
+    manifest.write_text(digest)
     cutoff = args.directory / "end"
     if not cutoff.exists():
         cutoff.write_text(datetime.now(UTC).isoformat())

@@ -28,14 +28,15 @@ Historical September state is preserved in `archive/STATE-2026-09.md`.
 
 - [December 24](../docs/validation/2026-12-24.md) recorded 143 passing tests on a clean restore, 32 local observations and 20 follow-up Actions observations. Yahoo live fetch, cache and forced refresh passed. The SEC rerun returned seven EDGAR documents and two valid empty litigation results. Browser smoke checks passed on the earlier branch build.
 - Real CPU inference and offline restart return healthy model status.
-- Both live 25-company jobs completed: 39 companies scored, 11 had insufficient evidence.
+- [Phase 3](../docs/validation/coverage-2026-12-24/README.md) scored 121/150 initially and 147/150 after expansion. LIN, MLM and HST remain null. All 167 tests passed including offline replay. Next is Phase 4, external validation.
+- Both pilot 25-company jobs completed: 39 companies scored, 11 had insufficient evidence.
 - The repeated AAPL/XOM analysis added no documents or signals.
 - Warmed processing of 50 headlines took 3.46 seconds.
 - External benchmark pairs: zero; the release gate remains open.
 
 ## Remaining blockers
 
-1. GDELT connections timed out on GitHub runners. The managed network excludes GDELT and SEC.
+1. GDELT DOC search timed out on GitHub runners. The approved RSS and GDELT bulk alternatives worked. The managed network excludes GDELT and SEC.
 2. External correlation requires 50 attributable paired ratings. No benchmark data is available here; the new benchmark command leaves the gate incomplete.
 
 Managed workspace snapshot publication remains optional under the approved clean-runner recovery alternative.

@@ -1,9 +1,6 @@
 name: Secondary coverage study
 on:
   workflow_dispatch:
-  push:
-    branches: [phase-3/coverage]
-    paths: [scripts/coverage_sources.py, config/coverage.csv, .github/workflows/coverage.yml]
 permissions:
   contents: read
 jobs:

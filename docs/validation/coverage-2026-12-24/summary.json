@@ -1,0 +1,276 @@
+{
+  "rss_end": "2026-12-24T14:09:44.259355+00:00",
+  "secondary_end": "2026-12-24T14:15:36.191365+00:00",
+  "config_hash": "6de4b3a45505949b310a4d9194120f707152acd7a6e5687a32a7703ab66420aa",
+  "sample_sha256": "f7ecadd13dbeaeb52e0ddca03225db27daeffbfc6b76558e1b3baf4b17dce1ba",
+  "coverage": {
+    "All": {
+      "baseline": {
+        "scored": 121,
+        "missing": 29,
+        "total": 150
+      },
+      "final": {
+        "scored": 147,
+        "missing": 3,
+        "total": 150
+      },
+      "gdelt_bulk": {
+        "scored": 1,
+        "missing": 149,
+        "total": 150
+      },
+      "sec_litigation": {
+        "scored": 0,
+        "missing": 150,
+        "total": 150
+      }
+    },
+    "Communication Services": {
+      "baseline": {
+        "scored": 11,
+        "missing": 2,
+        "total": 13
+      },
+      "final": {
+        "scored": 13,
+        "missing": 0,
+        "total": 13
+      },
+      "gdelt_bulk": {
+        "scored": 0,
+        "missing": 13,
+        "total": 13
+      },
+      "sec_litigation": {
+        "scored": 0,
+        "missing": 13,
+        "total": 13
+      }
+    },
+    "Consumer Defensive": {
+      "baseline": {
+        "scored": 10,
+        "missing": 3,
+        "total": 13
+      },
+      "final": {
+        "scored": 13,
+        "missing": 0,
+        "total": 13
+      },
+      "gdelt_bulk": {
+        "scored": 0,
+        "missing": 13,
+        "total": 13
+      },
+      "sec_litigation": {
+        "scored": 0,
+        "missing": 13,
+        "total": 13
+      }
+    },
+    "Consumer Discretionary": {
+      "baseline": {
+        "scored": 12,
+        "missing": 2,
+        "total": 14
+      },
+      "final": {
+        "scored": 14,
+        "missing": 0,
+        "total": 14
+      },
+      "gdelt_bulk": {
+        "scored": 1,
+        "missing": 13,
+        "total": 14
+      },
+      "sec_litigation": {
+        "scored": 0,
+        "missing": 14,
+        "total": 14
+      }
+    },
+    "Energy": {
+      "baseline": {
+        "scored": 8,
+        "missing": 5,
+        "total": 13
+      },
+      "final": {
+        "scored": 13,
+        "missing": 0,
+        "total": 13
+      },
+      "gdelt_bulk": {
+        "scored": 0,
+        "missing": 13,
+        "total": 13
+      },
+      "sec_litigation": {
+        "scored": 0,
+        "missing": 13,
+        "total": 13
+      }
+    },
+    "Financial Services": {
+      "baseline": {
+        "scored": 14,
+        "missing": 0,
+        "total": 14
+      },
+      "final": {
+        "scored": 14,
+        "missing": 0,
+        "total": 14
+      },
+      "gdelt_bulk": {
+        "scored": 0,
+        "missing": 14,
+        "total": 14
+      },
+      "sec_litigation": {
+        "scored": 0,
+        "missing": 14,
+        "total": 14
+      }
+    },
+    "Healthcare": {
+      "baseline": {
+        "scored": 13,
+        "missing": 2,
+        "total": 15
+      },
+      "final": {
+        "scored": 15,
+        "missing": 0,
+        "total": 15
+      },
+      "gdelt_bulk": {
+        "scored": 0,
+        "missing": 15,
+        "total": 15
+      },
+      "sec_litigation": {
+        "scored": 0,
+        "missing": 15,
+        "total": 15
+      }
+    },
+    "Industrials": {
+      "baseline": {
+        "scored": 13,
+        "missing": 1,
+        "total": 14
+      },
+      "final": {
+        "scored": 14,
+        "missing": 0,
+        "total": 14
+      },
+      "gdelt_bulk": {
+        "scored": 0,
+        "missing": 14,
+        "total": 14
+      },
+      "sec_litigation": {
+        "scored": 0,
+        "missing": 14,
+        "total": 14
+      }
+    },
+    "Materials": {
+      "baseline": {
+        "scored": 8,
+        "missing": 5,
+        "total": 13
+      },
+      "final": {
+        "scored": 11,
+        "missing": 2,
+        "total": 13
+      },
+      "gdelt_bulk": {
+        "scored": 0,
+        "missing": 13,
+        "total": 13
+      },
+      "sec_litigation": {
+        "scored": 0,
+        "missing": 13,
+        "total": 13
+      }
+    },
+    "Real Estate": {
+      "baseline": {
+        "scored": 9,
+        "missing": 4,
+        "total": 13
+      },
+      "final": {
+        "scored": 12,
+        "missing": 1,
+        "total": 13
+      },
+      "gdelt_bulk": {
+        "scored": 0,
+        "missing": 13,
+        "total": 13
+      },
+      "sec_litigation": {
+        "scored": 0,
+        "missing": 13,
+        "total": 13
+      }
+    },
+    "Technology": {
+      "baseline": {
+        "scored": 14,
+        "missing": 1,
+        "total": 15
+      },
+      "final": {
+        "scored": 15,
+        "missing": 0,
+        "total": 15
+      },
+      "gdelt_bulk": {
+        "scored": 0,
+        "missing": 15,
+        "total": 15
+      },
+      "sec_litigation": {
+        "scored": 0,
+        "missing": 15,
+        "total": 15
+      }
+    },
+    "Utilities": {
+      "baseline": {
+        "scored": 9,
+        "missing": 4,
+        "total": 13
+      },
+      "final": {
+        "scored": 13,
+        "missing": 0,
+        "total": 13
+      },
+      "gdelt_bulk": {
+        "scored": 0,
+        "missing": 13,
+        "total": 13
+      },
+      "sec_litigation": {
+        "scored": 0,
+        "missing": 13,
+        "total": 13
+      }
+    }
+  },
+  "collection_attempts": {
+    "ok": 221,
+    "failed": 2
+  }
+}

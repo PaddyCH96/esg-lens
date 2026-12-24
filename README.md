@@ -111,6 +111,11 @@ The worked scoring fixture and API flow tests run with recorded documents or stu
 
 ### Live validation results
 
+The [December 24 coverage study](docs/validation/coverage-2026-12-24/README.md) scored
+121 of 150 US-listed companies initially and 147 after additional searches.
+Only 30 had evidence for all three pillars. LIN, MLM and HST remain unscored.
+External rating validation is still open.
+
 A clean Linux checkout on November 7, 2026 passed **105 tests** and ran the API with the real
 CPU models. Google News RSS returned evidence for both tickers. Yahoo Finance metadata requests
 failed, so the job reported partial success. The repeat run left the database at 43 raw documents
