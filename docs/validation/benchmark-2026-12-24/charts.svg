@@ -1,0 +1,329 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1120" font-family="sans-serif" fill="#142d42"><rect width="1080" height="1120" fill="#f2f5f6"/>
+<text x="32" y="40" font-size="26" fill="#142d42">ESG Lens   /   External agreement</text>
+<text x="32" y="69" font-size="15" fill="#142d42">WBA Nature Benchmark 2026    ·    68 issuers    ·    Spearman  0.097</text>
+<rect x="30" y="90" width="500" height="310" rx="10" fill="white"/>
+<text x="52" y="122" font-size="19" fill="#142d42">01   Score comparison</text>
+<text x="52" y="145" font-size="12" fill="#476072">Horizontal  ESG Lens     ·     Vertical  external score (raw)</text>
+<rect x="550" y="90" width="500" height="310" rx="10" fill="white"/>
+<text x="572" y="122" font-size="19" fill="#142d42">02   Sector agreement</text>
+<text x="572" y="145" font-size="12" fill="#476072">Spearman by sector    ·    n in parentheses    ·    undefined shown as —</text>
+<path d="M100.0 180.0L100.0 360.0" stroke="#c6d3d9" stroke-width="1"/>
+<path d="M100.0 360.0L480.0 360.0" stroke="#c6d3d9" stroke-width="1"/>
+<text x="92" y="382" font-size="13" fill="#142d42">0</text>
+<text x="48" y="364" font-size="13" fill="#142d42">5.2</text>
+<path d="M195.0 180.0L195.0 360.0" stroke="#c6d3d9" stroke-width="1"/>
+<path d="M100.0 315.0L480.0 315.0" stroke="#c6d3d9" stroke-width="1"/>
+<text x="187" y="382" font-size="13" fill="#142d42">25</text>
+<text x="48" y="319" font-size="13" fill="#142d42">13.8</text>
+<path d="M290.0 180.0L290.0 360.0" stroke="#c6d3d9" stroke-width="1"/>
+<path d="M100.0 270.0L480.0 270.0" stroke="#c6d3d9" stroke-width="1"/>
+<text x="282" y="382" font-size="13" fill="#142d42">50</text>
+<text x="48" y="274" font-size="13" fill="#142d42">22.3</text>
+<path d="M385.0 180.0L385.0 360.0" stroke="#c6d3d9" stroke-width="1"/>
+<path d="M100.0 225.0L480.0 225.0" stroke="#c6d3d9" stroke-width="1"/>
+<text x="377" y="382" font-size="13" fill="#142d42">75</text>
+<text x="48" y="229" font-size="13" fill="#142d42">30.9</text>
+<path d="M480.0 180.0L480.0 360.0" stroke="#c6d3d9" stroke-width="1"/>
+<path d="M100.0 180.0L480.0 180.0" stroke="#c6d3d9" stroke-width="1"/>
+<text x="472" y="382" font-size="13" fill="#142d42">100</text>
+<text x="48" y="184" font-size="13" fill="#142d42">39.5</text>
+<circle cx="239.6" cy="254.0" r="4" opacity=".78" fill="#007569"><title>AA</title></circle>
+<circle cx="301.5" cy="299.7" r="4" opacity=".78" fill="#007569"><title>ABBV</title></circle>
+<circle cx="225.3" cy="330.1" r="4" opacity=".78" fill="#007569"><title>ACI</title></circle>
+<circle cx="207.6" cy="244.0" r="4" opacity=".78" fill="#007569"><title>ADM</title></circle>
+<circle cx="216.2" cy="324.8" r="4" opacity=".78" fill="#007569"><title>AEO</title></circle>
+<circle cx="259.4" cy="262.4" r="4" opacity=".78" fill="#007569"><title>ALB</title></circle>
+<circle cx="323.1" cy="279.2" r="4" opacity=".78" fill="#007569"><title>AMCR</title></circle>
+<circle cx="275.9" cy="309.1" r="4" opacity=".78" fill="#007569"><title>AMGN</title></circle>
+<circle cx="295.3" cy="301.2" r="4" opacity=".78" fill="#007569"><title>ANF</title></circle>
+<circle cx="308.1" cy="282.3" r="4" opacity=".78" fill="#007569"><title>APD</title></circle>
+<circle cx="282.5" cy="310.1" r="4" opacity=".78" fill="#007569"><title>ARMK</title></circle>
+<circle cx="295.4" cy="255.0" r="4" opacity=".78" fill="#007569"><title>AU</title></circle>
+<circle cx="301.4" cy="283.9" r="4" opacity=".78" fill="#007569"><title>AVY</title></circle>
+<circle cx="335.3" cy="270.8" r="4" opacity=".78" fill="#007569"><title>AZN</title></circle>
+<circle cx="200.9" cy="235.1" r="4" opacity=".78" fill="#007569"><title>B</title></circle>
+<circle cx="309.4" cy="283.9" r="4" opacity=".78" fill="#007569"><title>BALL</title></circle>
+<circle cx="361.2" cy="360.0" r="4" opacity=".78" fill="#007569"><title>BCC</title></circle>
+<circle cx="291.8" cy="346.4" r="4" opacity=".78" fill="#007569"><title>BF-B</title></circle>
+<circle cx="337.7" cy="282.9" r="4" opacity=".78" fill="#007569"><title>BG</title></circle>
+<circle cx="227.7" cy="349.0" r="4" opacity=".78" fill="#007569"><title>BHC</title></circle>
+<circle cx="278.5" cy="239.3" r="4" opacity=".78" fill="#007569"><title>BHP</title></circle>
+<circle cx="366.3" cy="303.3" r="4" opacity=".78" fill="#007569"><title>BIIB</title></circle>
+<circle cx="312.5" cy="346.9" r="4" opacity=".78" fill="#007569"><title>BLDR</title></circle>
+<circle cx="302.1" cy="303.3" r="4" opacity=".78" fill="#007569"><title>BMY</title></circle>
+<circle cx="290.8" cy="300.7" r="4" opacity=".78" fill="#007569"><title>BUD</title></circle>
+<circle cx="229.2" cy="330.1" r="4" opacity=".78" fill="#007569"><title>CAG</title></circle>
+<circle cx="146.8" cy="303.3" r="4" opacity=".78" fill="#007569"><title>CCL</title></circle>
+<circle cx="348.4" cy="293.4" r="4" opacity=".78" fill="#007569"><title>CE</title></circle>
+<circle cx="251.2" cy="252.9" r="4" opacity=".78" fill="#007569"><title>CF</title></circle>
+<circle cx="313.8" cy="285.0" r="4" opacity=".78" fill="#007569"><title>CL</title></circle>
+<circle cx="245.9" cy="301.2" r="4" opacity=".78" fill="#007569"><title>CMG</title></circle>
+<circle cx="298.9" cy="347.4" r="4" opacity=".78" fill="#007569"><title>COLM</title></circle>
+<circle cx="100.0" cy="332.7" r="4" opacity=".78" fill="#007569"><title>COST</title></circle>
+<circle cx="213.6" cy="290.2" r="4" opacity=".78" fill="#007569"><title>COTY</title></circle>
+<circle cx="289.1" cy="307.0" r="4" opacity=".78" fill="#007569"><title>CPB</title></circle>
+<circle cx="279.0" cy="296.5" r="4" opacity=".78" fill="#007569"><title>CPRI</title></circle>
+<circle cx="239.4" cy="302.8" r="4" opacity=".78" fill="#007569"><title>CRI</title></circle>
+<circle cx="250.5" cy="312.8" r="4" opacity=".78" fill="#007569"><title>CTVA</title></circle>
+<circle cx="266.2" cy="243.0" r="4" opacity=".78" fill="#007569"><title>CX</title></circle>
+<circle cx="285.9" cy="272.4" r="4" opacity=".78" fill="#007569"><title>DD</title></circle>
+<circle cx="305.0" cy="251.4" r="4" opacity=".78" fill="#007569"><title>DOW</title></circle>
+<circle cx="344.6" cy="213.6" r="4" opacity=".78" fill="#007569"><title>FCX</title></circle>
+<circle cx="323.1" cy="308.6" r="4" opacity=".78" fill="#007569"><title>GILD</title></circle>
+<circle cx="294.2" cy="266.1" r="4" opacity=".78" fill="#007569"><title>GIS</title></circle>
+<circle cx="272.0" cy="255.6" r="4" opacity=".78" fill="#007569"><title>JNJ</title></circle>
+<circle cx="296.1" cy="271.8" r="4" opacity=".78" fill="#007569"><title>KMB</title></circle>
+<circle cx="199.9" cy="334.3" r="4" opacity=".78" fill="#007569"><title>KO</title></circle>
+<circle cx="143.9" cy="254.5" r="4" opacity=".78" fill="#007569"><title>KR</title></circle>
+<circle cx="257.6" cy="315.9" r="4" opacity=".78" fill="#007569"><title>LLY</title></circle>
+<circle cx="216.6" cy="301.7" r="4" opacity=".78" fill="#007569"><title>MCD</title></circle>
+<circle cx="227.3" cy="216.2" r="4" opacity=".78" fill="#007569"><title>MDLZ</title></circle>
+<circle cx="201.7" cy="278.1" r="4" opacity=".78" fill="#007569"><title>MMM</title></circle>
+<circle cx="291.3" cy="246.6" r="4" opacity=".78" fill="#007569"><title>MRK</title></circle>
+<circle cx="316.5" cy="317.0" r="4" opacity=".78" fill="#007569"><title>MRNA</title></circle>
+<circle cx="321.9" cy="252.4" r="4" opacity=".78" fill="#007569"><title>MT</title></circle>
+<circle cx="347.3" cy="180.0" r="4" opacity=".78" fill="#007569"><title>NEM</title></circle>
+<circle cx="286.1" cy="307.0" r="4" opacity=".78" fill="#007569"><title>NKE</title></circle>
+<circle cx="298.5" cy="316.4" r="4" opacity=".78" fill="#007569"><title>NUE</title></circle>
+<circle cx="278.2" cy="304.9" r="4" opacity=".78" fill="#007569"><title>PEP</title></circle>
+<circle cx="232.3" cy="313.8" r="4" opacity=".78" fill="#007569"><title>PFE</title></circle>
+<circle cx="253.5" cy="313.3" r="4" opacity=".78" fill="#007569"><title>PG</title></circle>
+<circle cx="298.1" cy="288.6" r="4" opacity=".78" fill="#007569"><title>PPG</title></circle>
+<circle cx="209.3" cy="290.7" r="4" opacity=".78" fill="#007569"><title>SBUX</title></circle>
+<circle cx="281.0" cy="273.4" r="4" opacity=".78" fill="#007569"><title>SHW</title></circle>
+<circle cx="299.4" cy="318.0" r="4" opacity=".78" fill="#007569"><title>STLD</title></circle>
+<circle cx="284.8" cy="343.2" r="4" opacity=".78" fill="#007569"><title>STZ</title></circle>
+<circle cx="101.1" cy="317.0" r="4" opacity=".78" fill="#007569"><title>WMT</title></circle>
+<circle cx="291.0" cy="298.6" r="4" opacity=".78" fill="#007569"><title>YUM</title></circle>
+<text x="568" y="176" font-size="12" fill="#142d42">Consumer Defensive (19)</text>
+<path d="M754.0 172.0L978.0 172.0" stroke="#c6d3d9" stroke-width="1"/>
+<path d="M866.0 166.0L866.0 178.0" stroke="#142d42" stroke-width="1"/>
+<path d="M866.0 172.0L884.5 172.0" stroke="#007569" stroke-width="6"/>
+<text x="986" y="176" font-size="13" fill="#142d42">+0.16</text>
+<text x="568" y="194" font-size="12" fill="#142d42">Consumer Discretionary (12)</text>
+<path d="M754.0 190.0L978.0 190.0" stroke="#c6d3d9" stroke-width="1"/>
+<path d="M866.0 184.0L866.0 196.0" stroke="#142d42" stroke-width="1"/>
+<path d="M866.0 190.0L849.9 190.0" stroke="#b44926" stroke-width="6"/>
+<text x="986" y="194" font-size="13" fill="#142d42">-0.14</text>
+<text x="568" y="212" font-size="12" fill="#142d42">Healthcare (12)</text>
+<path d="M754.0 208.0L978.0 208.0" stroke="#c6d3d9" stroke-width="1"/>
+<path d="M866.0 202.0L866.0 214.0" stroke="#142d42" stroke-width="1"/>
+<path d="M866.0 208.0L907.6 208.0" stroke="#007569" stroke-width="6"/>
+<text x="986" y="212" font-size="13" fill="#142d42">+0.37</text>
+<text x="568" y="230" font-size="12" fill="#142d42">Industrials (2)</text>
+<path d="M754.0 226.0L978.0 226.0" stroke="#c6d3d9" stroke-width="1"/>
+<path d="M866.0 220.0L866.0 232.0" stroke="#142d42" stroke-width="1"/>
+<path d="M866.0 226.0L754.0 226.0" stroke="#b44926" stroke-width="6"/>
+<text x="986" y="230" font-size="13" fill="#142d42">-1.00</text>
+<text x="568" y="248" font-size="12" fill="#142d42">Materials (23)</text>
+<path d="M754.0 244.0L978.0 244.0" stroke="#c6d3d9" stroke-width="1"/>
+<path d="M866.0 238.0L866.0 250.0" stroke="#142d42" stroke-width="1"/>
+<path d="M866.0 244.0L843.5 244.0" stroke="#b44926" stroke-width="6"/>
+<text x="986" y="248" font-size="13" fill="#142d42">-0.20</text>
+<rect x="30" y="420" width="500" height="310" rx="10" fill="white"/>
+<text x="52" y="452" font-size="19" fill="#142d42">03   Largest rank gaps</text>
+<text x="52" y="475" font-size="12" fill="#476072">ESG Lens minus external percentile    ·    percentage points</text>
+<rect x="550" y="420" width="500" height="310" rx="10" fill="white"/>
+<text x="572" y="452" font-size="19" fill="#142d42">04   Score distribution</text>
+<text x="572" y="475" font-size="12" fill="#476072">ESG Lens    ·    number of companies per 10-point band</text>
+<text x="54" y="505" font-size="13" fill="#142d42">BCC</text>
+<path d="M285.0 500.0L447.5 500.0" stroke="#007569" stroke-width="9"/>
+<text x="458" y="505" font-size="13" fill="#142d42">+98.5</text>
+<text x="54" y="526" font-size="13" fill="#142d42">B</text>
+<path d="M285.0 521.0L139.7 521.0" stroke="#b44926" stroke-width="9"/>
+<text x="458" y="526" font-size="13" fill="#142d42">-88.1</text>
+<text x="54" y="547" font-size="13" fill="#142d42">ADM</text>
+<path d="M285.0 542.0L152.0 542.0" stroke="#b44926" stroke-width="9"/>
+<text x="458" y="547" font-size="13" fill="#142d42">-80.6</text>
+<text x="54" y="568" font-size="13" fill="#142d42">KR</text>
+<path d="M285.0 563.0L154.5 563.0" stroke="#b44926" stroke-width="9"/>
+<text x="458" y="568" font-size="13" fill="#142d42">-79.1</text>
+<text x="54" y="589" font-size="13" fill="#142d42">BLDR</text>
+<path d="M285.0 584.0L413.1 584.0" stroke="#007569" stroke-width="9"/>
+<text x="458" y="589" font-size="13" fill="#142d42">+77.6</text>
+<text x="54" y="610" font-size="13" fill="#142d42">MDLZ</text>
+<path d="M285.0 605.0L156.9 605.0" stroke="#b44926" stroke-width="9"/>
+<text x="458" y="610" font-size="13" fill="#142d42">-77.6</text>
+<text x="54" y="631" font-size="13" fill="#142d42">COLM</text>
+<path d="M285.0 626.0L395.8 626.0" stroke="#007569" stroke-width="9"/>
+<text x="458" y="631" font-size="13" fill="#142d42">+67.2</text>
+<text x="54" y="652" font-size="13" fill="#142d42">MRNA</text>
+<path d="M285.0 647.0L394.6 647.0" stroke="#007569" stroke-width="9"/>
+<text x="458" y="652" font-size="13" fill="#142d42">+66.4</text>
+<text x="54" y="673" font-size="13" fill="#142d42">BIIB</text>
+<path d="M285.0 668.0L386.0 668.0" stroke="#007569" stroke-width="9"/>
+<text x="458" y="673" font-size="13" fill="#142d42">+61.2</text>
+<text x="54" y="694" font-size="13" fill="#142d42">MMM</text>
+<path d="M285.0 689.0L186.5 689.0" stroke="#b44926" stroke-width="9"/>
+<text x="458" y="694" font-size="13" fill="#142d42">-59.7</text>
+<path d="M590.0 682.0L590.0 668.3" stroke="#007569" stroke-width="30"/>
+<text x="584" y="659.3333333333334" font-size="13" fill="#142d42">2</text>
+<text x="580" y="704" font-size="13" fill="#142d42">0</text>
+<path d="M635.0 682.0L635.0 668.3" stroke="#007569" stroke-width="30"/>
+<text x="629" y="659.3333333333334" font-size="13" fill="#142d42">2</text>
+<text x="625" y="704" font-size="13" fill="#142d42">10</text>
+<path d="M680.0 682.0L680.0 641.0" stroke="#007569" stroke-width="30"/>
+<text x="674" y="632.0" font-size="13" fill="#142d42">6</text>
+<text x="670" y="704" font-size="13" fill="#142d42">20</text>
+<path d="M725.0 682.0L725.0 600.0" stroke="#007569" stroke-width="30"/>
+<text x="719" y="591.0" font-size="13" fill="#142d42">12</text>
+<text x="715" y="704" font-size="13" fill="#142d42">30</text>
+<path d="M770.0 682.0L770.0 579.5" stroke="#007569" stroke-width="30"/>
+<text x="764" y="570.5" font-size="13" fill="#142d42">15</text>
+<text x="760" y="704" font-size="13" fill="#142d42">40</text>
+<path d="M815.0 682.0L815.0 518.0" stroke="#007569" stroke-width="30"/>
+<text x="809" y="509.0" font-size="13" fill="#142d42">24</text>
+<text x="805" y="704" font-size="13" fill="#142d42">50</text>
+<path d="M860.0 682.0L860.0 641.0" stroke="#007569" stroke-width="30"/>
+<text x="854" y="632.0" font-size="13" fill="#142d42">6</text>
+<text x="850" y="704" font-size="13" fill="#142d42">60</text>
+<path d="M905.0 682.0L905.0 675.2" stroke="#007569" stroke-width="30"/>
+<text x="899" y="666.1666666666666" font-size="13" fill="#142d42">1</text>
+<text x="895" y="704" font-size="13" fill="#142d42">70</text>
+<path d="M950.0 682.0L950.0 682.0" stroke="#007569" stroke-width="30"/>
+<text x="944" y="673.0" font-size="13" fill="#142d42">0</text>
+<text x="940" y="704" font-size="13" fill="#142d42">80</text>
+<path d="M995.0 682.0L995.0 682.0" stroke="#007569" stroke-width="30"/>
+<text x="989" y="673.0" font-size="13" fill="#142d42">0</text>
+<text x="985" y="704" font-size="13" fill="#142d42">90</text>
+<rect x="30" y="750" width="500" height="310" rx="10" fill="white"/>
+<text x="52" y="782" font-size="19" fill="#142d42">05   Confidence and disagreement</text>
+<text x="52" y="805" font-size="12" fill="#476072">Horizontal  confidence    ·    Vertical  absolute percentile gap</text>
+<rect x="550" y="750" width="500" height="310" rx="10" fill="white"/>
+<text x="572" y="782" font-size="19" fill="#142d42">06   Highest and lowest ESG Lens scores</text>
+<text x="572" y="805" font-size="12" fill="#476072">Within-sample percentiles    ·    teal  ESG Lens    ·    orange  external</text>
+<path d="M100.0 1020.0L480.0 1020.0" stroke="#c6d3d9" stroke-width="1"/>
+<text x="50" y="1024" font-size="13" fill="#142d42">0</text>
+<text x="90" y="1040" font-size="13" fill="#142d42">0.00</text>
+<path d="M100.0 975.0L480.0 975.0" stroke="#c6d3d9" stroke-width="1"/>
+<text x="50" y="979" font-size="13" fill="#142d42">25</text>
+<text x="185" y="1040" font-size="13" fill="#142d42">0.25</text>
+<path d="M100.0 930.0L480.0 930.0" stroke="#c6d3d9" stroke-width="1"/>
+<text x="50" y="934" font-size="13" fill="#142d42">50</text>
+<text x="280" y="1040" font-size="13" fill="#142d42">0.50</text>
+<path d="M100.0 885.0L480.0 885.0" stroke="#c6d3d9" stroke-width="1"/>
+<text x="50" y="889" font-size="13" fill="#142d42">75</text>
+<text x="375" y="1040" font-size="13" fill="#142d42">0.75</text>
+<path d="M100.0 840.0L480.0 840.0" stroke="#c6d3d9" stroke-width="1"/>
+<text x="50" y="844" font-size="13" fill="#142d42">100</text>
+<text x="470" y="1040" font-size="13" fill="#142d42">1.00</text>
+<circle cx="272.7" cy="917.9" r="4" opacity=".78" fill="#b44926"><title>AA</title></circle>
+<circle cx="254.6" cy="974.3" r="4" opacity=".78" fill="#b44926"><title>ABBV</title></circle>
+<circle cx="341.5" cy="1010.6" r="4" opacity=".78" fill="#b44926"><title>ACI</title></circle>
+<circle cx="300.2" cy="874.9" r="4" opacity=".78" fill="#b44926"><title>ADM</title></circle>
+<circle cx="230.2" cy="1020.0" r="4" opacity=".78" fill="#b44926"><title>AEO</title></circle>
+<circle cx="442.0" cy="944.8" r="4" opacity=".78" fill="#b44926"><title>ALB</title></circle>
+<circle cx="323.0" cy="982.4" r="4" opacity=".78" fill="#b44926"><title>AMCR</title></circle>
+<circle cx="386.6" cy="1001.2" r="4" opacity=".78" fill="#b44926"><title>AMGN</title></circle>
+<circle cx="200.0" cy="989.1" r="4" opacity=".78" fill="#b44926"><title>ANF</title></circle>
+<circle cx="333.9" cy="995.8" r="4" opacity=".78" fill="#b44926"><title>APD</title></circle>
+<circle cx="247.7" cy="985.1" r="4" opacity=".78" fill="#b44926"><title>ARMK</title></circle>
+<circle cx="206.4" cy="990.4" r="4" opacity=".78" fill="#b44926"><title>AU</title></circle>
+<circle cx="287.3" cy="999.9" r="4" opacity=".78" fill="#b44926"><title>AVY</title></circle>
+<circle cx="342.6" cy="990.4" r="4" opacity=".78" fill="#b44926"><title>AZN</title></circle>
+<circle cx="338.2" cy="861.5" r="4" opacity=".78" fill="#b44926"><title>B</title></circle>
+<circle cx="189.2" cy="986.4" r="4" opacity=".78" fill="#b44926"><title>BALL</title></circle>
+<circle cx="199.1" cy="842.7" r="4" opacity=".78" fill="#b44926"><title>BCC</title></circle>
+<circle cx="230.4" cy="923.3" r="4" opacity=".78" fill="#b44926"><title>BF-B</title></circle>
+<circle cx="243.4" cy="969.0" r="4" opacity=".78" fill="#b44926"><title>BG</title></circle>
+<circle cx="239.5" cy="985.1" r="4" opacity=".78" fill="#b44926"><title>BHC</title></circle>
+<circle cx="418.6" cy="928.7" r="4" opacity=".78" fill="#b44926"><title>BHP</title></circle>
+<circle cx="205.2" cy="909.9" r="4" opacity=".78" fill="#b44926"><title>BIIB</title></circle>
+<circle cx="223.1" cy="880.3" r="4" opacity=".78" fill="#b44926"><title>BLDR</title></circle>
+<circle cx="317.9" cy="952.8" r="4" opacity=".78" fill="#b44926"><title>BMY</title></circle>
+<circle cx="384.6" cy="1006.6" r="4" opacity=".78" fill="#b44926"><title>BUD</title></circle>
+<circle cx="260.3" cy="1002.5" r="4" opacity=".78" fill="#b44926"><title>CAG</title></circle>
+<circle cx="393.9" cy="958.2" r="4" opacity=".78" fill="#b44926"><title>CCL</title></circle>
+<circle cx="269.6" cy="942.1" r="4" opacity=".78" fill="#b44926"><title>CE</title></circle>
+<circle cx="291.7" cy="923.3" r="4" opacity=".78" fill="#b44926"><title>CF</title></circle>
+<circle cx="259.3" cy="977.0" r="4" opacity=".78" fill="#b44926"><title>CL</title></circle>
+<circle cx="426.8" cy="989.1" r="4" opacity=".78" fill="#b44926"><title>CMG</title></circle>
+<circle cx="229.1" cy="899.1" r="4" opacity=".78" fill="#b44926"><title>COLM</title></circle>
+<circle cx="442.0" cy="1001.2" r="4" opacity=".78" fill="#b44926"><title>COST</title></circle>
+<circle cx="198.9" cy="942.1" r="4" opacity=".78" fill="#b44926"><title>COTY</title></circle>
+<circle cx="174.3" cy="983.7" r="4" opacity=".78" fill="#b44926"><title>CPB</title></circle>
+<circle cx="171.9" cy="1006.6" r="4" opacity=".78" fill="#b44926"><title>CPRI</title></circle>
+<circle cx="190.8" cy="990.4" r="4" opacity=".78" fill="#b44926"><title>CRI</title></circle>
+<circle cx="246.9" cy="1014.6" r="4" opacity=".78" fill="#b44926"><title>CTVA</title></circle>
+<circle cx="307.7" cy="920.6" r="4" opacity=".78" fill="#b44926"><title>CX</title></circle>
+<circle cx="330.5" cy="982.4" r="4" opacity=".78" fill="#b44926"><title>DD</title></circle>
+<circle cx="165.4" cy="1001.2" r="4" opacity=".78" fill="#b44926"><title>DOW</title></circle>
+<circle cx="258.2" cy="1011.9" r="4" opacity=".78" fill="#b44926"><title>FCX</title></circle>
+<circle cx="314.5" cy="915.2" r="4" opacity=".78" fill="#b44926"><title>GILD</title></circle>
+<circle cx="275.2" cy="993.1" r="4" opacity=".78" fill="#b44926"><title>GIS</title></circle>
+<circle cx="263.8" cy="947.5" r="4" opacity=".78" fill="#b44926"><title>JNJ</title></circle>
+<circle cx="302.2" cy="1006.6" r="4" opacity=".78" fill="#b44926"><title>KMB</title></circle>
+<circle cx="480.0" cy="1014.6" r="4" opacity=".78" fill="#b44926"><title>KO</title></circle>
+<circle cx="480.0" cy="877.6" r="4" opacity=".78" fill="#b44926"><title>KR</title></circle>
+<circle cx="225.0" cy="998.5" r="4" opacity=".78" fill="#b44926"><title>LLY</title></circle>
+<circle cx="418.8" cy="971.6" r="4" opacity=".78" fill="#b44926"><title>MCD</title></circle>
+<circle cx="223.5" cy="880.3" r="4" opacity=".78" fill="#b44926"><title>MDLZ</title></circle>
+<circle cx="212.7" cy="912.5" r="4" opacity=".78" fill="#b44926"><title>MMM</title></circle>
+<circle cx="408.4" cy="963.6" r="4" opacity=".78" fill="#b44926"><title>MRK</title></circle>
+<circle cx="328.4" cy="900.4" r="4" opacity=".78" fill="#b44926"><title>MRNA</title></circle>
+<circle cx="383.4" cy="1020.0" r="4" opacity=".78" fill="#b44926"><title>MT</title></circle>
+<circle cx="298.4" cy="1011.9" r="4" opacity=".78" fill="#b44926"><title>NEM</title></circle>
+<circle cx="441.9" cy="986.4" r="4" opacity=".78" fill="#b44926"><title>NKE</title></circle>
+<circle cx="291.4" cy="934.0" r="4" opacity=".78" fill="#b44926"><title>NUE</title></circle>
+<circle cx="480.0" cy="1009.3" r="4" opacity=".78" fill="#b44926"><title>PEP</title></circle>
+<circle cx="431.5" cy="1020.0" r="4" opacity=".78" fill="#b44926"><title>PFE</title></circle>
+<circle cx="224.8" cy="1006.6" r="4" opacity=".78" fill="#b44926"><title>PG</title></circle>
+<circle cx="176.1" cy="1003.9" r="4" opacity=".78" fill="#b44926"><title>PPG</title></circle>
+<circle cx="480.0" cy="942.1" r="4" opacity=".78" fill="#b44926"><title>SBUX</title></circle>
+<circle cx="264.3" cy="977.0" r="4" opacity=".78" fill="#b44926"><title>SHW</title></circle>
+<circle cx="206.8" cy="920.6" r="4" opacity=".78" fill="#b44926"><title>STLD</title></circle>
+<circle cx="182.3" cy="944.8" r="4" opacity=".78" fill="#b44926"><title>STZ</title></circle>
+<circle cx="442.0" cy="989.1" r="4" opacity=".78" fill="#b44926"><title>WMT</title></circle>
+<circle cx="176.5" cy="1009.3" r="4" opacity=".78" fill="#b44926"><title>YUM</title></circle>
+<text x="570" y="835" font-size="13" fill="#142d42">BIIB</text>
+<path d="M940.0 830.0L756.4 830.0" stroke="#142d42" stroke-width="1"/>
+<circle cx="940.0" cy="830.0" r="4" opacity=".78" fill="#007569"><title>BIIB</title></circle>
+<circle cx="756.4" cy="830.0" r="4" opacity=".78" fill="#b44926"><title>BIIB</title></circle>
+<text x="950" y="835" font-size="13" fill="#142d42">100 / 39</text>
+<text x="570" y="855" font-size="13" fill="#142d42">BCC</text>
+<path d="M935.5 850.0L640.0 850.0" stroke="#142d42" stroke-width="1"/>
+<circle cx="935.5" cy="850.0" r="4" opacity=".78" fill="#007569"><title>BCC</title></circle>
+<circle cx="640.0" cy="850.0" r="4" opacity=".78" fill="#b44926"><title>BCC</title></circle>
+<text x="950" y="855" font-size="13" fill="#142d42">99 / 0</text>
+<text x="570" y="875" font-size="13" fill="#142d42">CE</text>
+<path d="M931.0 870.0L801.2 870.0" stroke="#142d42" stroke-width="1"/>
+<circle cx="931.0" cy="870.0" r="4" opacity=".78" fill="#007569"><title>CE</title></circle>
+<circle cx="801.2" cy="870.0" r="4" opacity=".78" fill="#b44926"><title>CE</title></circle>
+<text x="950" y="875" font-size="13" fill="#142d42">97 / 54</text>
+<text x="570" y="895" font-size="13" fill="#142d42">NEM</text>
+<path d="M926.6 890.0L940.0 890.0" stroke="#142d42" stroke-width="1"/>
+<circle cx="926.6" cy="890.0" r="4" opacity=".78" fill="#007569"><title>NEM</title></circle>
+<circle cx="940.0" cy="890.0" r="4" opacity=".78" fill="#b44926"><title>NEM</title></circle>
+<text x="950" y="895" font-size="13" fill="#142d42">96 / 100</text>
+<text x="570" y="915" font-size="13" fill="#142d42">FCX</text>
+<path d="M922.1 910.0L935.5 910.0" stroke="#142d42" stroke-width="1"/>
+<circle cx="922.1" cy="910.0" r="4" opacity=".78" fill="#007569"><title>FCX</title></circle>
+<circle cx="935.5" cy="910.0" r="4" opacity=".78" fill="#b44926"><title>FCX</title></circle>
+<text x="950" y="915" font-size="13" fill="#142d42">94 / 99</text>
+<text x="570" y="947" font-size="13" fill="#142d42">KO</text>
+<path d="M657.9 942.0L666.9 942.0" stroke="#142d42" stroke-width="1"/>
+<circle cx="657.9" cy="942.0" r="4" opacity=".78" fill="#007569"><title>KO</title></circle>
+<circle cx="666.9" cy="942.0" r="4" opacity=".78" fill="#b44926"><title>KO</title></circle>
+<text x="950" y="947" font-size="13" fill="#142d42">6 / 9</text>
+<text x="570" y="967" font-size="13" fill="#142d42">CCL</text>
+<path d="M653.4 962.0L756.4 962.0" stroke="#142d42" stroke-width="1"/>
+<circle cx="653.4" cy="962.0" r="4" opacity=".78" fill="#007569"><title>CCL</title></circle>
+<circle cx="756.4" cy="962.0" r="4" opacity=".78" fill="#b44926"><title>CCL</title></circle>
+<text x="950" y="967" font-size="13" fill="#142d42">4 / 39</text>
+<text x="570" y="987" font-size="13" fill="#142d42">KR</text>
+<path d="M649.0 982.0L886.3 982.0" stroke="#142d42" stroke-width="1"/>
+<circle cx="649.0" cy="982.0" r="4" opacity=".78" fill="#007569"><title>KR</title></circle>
+<circle cx="886.3" cy="982.0" r="4" opacity=".78" fill="#b44926"><title>KR</title></circle>
+<text x="950" y="987" font-size="13" fill="#142d42">3 / 82</text>
+<text x="570" y="1007" font-size="13" fill="#142d42">WMT</text>
+<path d="M644.5 1002.0L696.0 1002.0" stroke="#142d42" stroke-width="1"/>
+<circle cx="644.5" cy="1002.0" r="4" opacity=".78" fill="#007569"><title>WMT</title></circle>
+<circle cx="696.0" cy="1002.0" r="4" opacity=".78" fill="#b44926"><title>WMT</title></circle>
+<text x="950" y="1007" font-size="13" fill="#142d42">1 / 19</text>
+<text x="570" y="1027" font-size="13" fill="#142d42">COST</text>
+<path d="M640.0 1022.0L671.3 1022.0" stroke="#142d42" stroke-width="1"/>
+<circle cx="640.0" cy="1022.0" r="4" opacity=".78" fill="#007569"><title>COST</title></circle>
+<circle cx="671.3" cy="1022.0" r="4" opacity=".78" fill="#b44926"><title>COST</title></circle>
+<text x="950" y="1027" font-size="13" fill="#142d42">0 / 10</text>
+<text x="32" y="1100" font-size="13" fill="#142d42">Higher percentile = better on either scale. Equal scores share the average rank.</text>
+</svg>

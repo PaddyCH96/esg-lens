@@ -1,9 +1,6 @@
 name: Observe public WBA Nature Benchmark
 on:
   workflow_dispatch:
-  push:
-    branches: [phase-4/benchmark]
-    paths: ['.github/workflows/benchmark.yml', 'scripts/wba.cjs']
 permissions:
   contents: read
 jobs:

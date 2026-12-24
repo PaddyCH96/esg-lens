@@ -2,7 +2,7 @@
 
 Original contract: `.planning/REQUIREMENTS.md` and `docs/handoff_to_backend.md`.
 Approved extensions: preserve dashboard, RSS collectors, packaging and evidence snapshots.
-The external benchmark remains a mandatory release gate. Historical checklists are not current verification.
+The [external comparison](validation/benchmark-2026-12-24/README.md) satisfies VAL-02. Historical checklists are not current verification.
 
 Status records distinguish offline assertions from live validation. Source availability is never inferred from fixture success.
 
@@ -60,14 +60,14 @@ Status records distinguish offline assertions from live validation. Source avail
 | OBS-03 | Inspected: values parameterized; dynamic identifiers are internally selected. | `logging.py; tests/conftest.py; parameterized repository/route queries` |
 | OBS-04 | Implemented; offline suite and code inspection support contract. | `logging.py; tests/conftest.py; parameterized repository/route queries` |
 | VAL-01 | Verified on 39 scored companies in the 50-company cohort: 58 perturbations; see dated report. | `scripts/sensitivity.py; scripts/benchmark.py; README.md` |
-| VAL-02 | Blocked: no attributable external-rating dataset; 50 valid pairs remain mandatory. | `scripts/sensitivity.py; scripts/benchmark.py; README.md` |
+| VAL-02 | Verified with 68 matched WBA Nature ratings, Spearman 0.097. | `scripts/sensitivity.py; scripts/benchmark.py; README.md` |
 | VAL-03 | Verified in README limitations. | `scripts/sensitivity.py; scripts/benchmark.py; README.md` |
 
 ## External prerequisites
 
 - Published environment must permit `api.gdeltproject.org`, `www.sec.gov`, `data.sec.gov`, and required Yahoo hosts (`query1.finance.yahoo.com`, `query2.finance.yahoo.com`, `fc.yahoo.com`, `guce.yahoo.com`). The runtime change request was rejected because the published configuration excludes them. Preserve existing HF and Google News permissions.
 - SEC requires the operator's real `CONTACT_EMAIL` and `USER_AGENT` through environment settings. None is configured here.
-- Provide a freely usable external ratings CSV with `ticker,score,provider,as_of,higher_is_better,source_url`. One comparable provider/scale per report; retain each observation date; no synthetic substitutes.
+- For additional comparisons, provide an authorised external ratings CSV with `ticker,score,provider,as_of,higher_is_better,source_url`. One comparable provider/scale per report; retain each observation date; no synthetic substitutes.
 - Saving installed files and model cache for future chats requires the environment setup UI; current tools cannot publish a snapshot.
 
 ## Reproduction
@@ -77,19 +77,19 @@ USER_AGENT='ESG Lens offline tests (ci@esg-lens.test)' .venv/bin/python -m pytes
 HF_HOME=/workspace/.cache/huggingface HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 .venv/bin/python scripts/prepare_models.py
 .venv/bin/python -m scripts.live_validation --base-url http://127.0.0.1:8010 --sources google_rss --benchmark --output data/validation/live.json
 HF_HOME=/workspace/.cache/huggingface HF_HUB_OFFLINE=1 .venv/bin/python -m scripts.measure_nlp --output data/validation/nlp-performance.json
-.venv/bin/python -m scripts.benchmark --ratings /path/to/real-ratings.csv --output data/validation/benchmark.json
+.venv/bin/python -m scripts.benchmark_replay
 ```
 
 Live validation requires a running API and uses the same DB_PATH as that API. It intentionally writes evidence and scores; offline tests do not contact providers.
 
-## Latest observed results
+## December 18 pilot results
 
 [2026-12-18 report](validation/2026-12-18.json): 131 offline tests passed; 50-company
 live Google News cohort completed in two successful jobs, with 39 scored and 11
 insufficient-data results. AAPL/XOM repeat counts were unchanged. Fifty real
 headlines processed in 3.46 seconds on warmed CPU models. Sensitivity over 58
 perturbations had minimum rank correlation 0.9953 and maximum movement 3.71 points.
-External paired count is zero; VAL-02 remains blocked.
+External paired count was zero in this pilot.
 
 API schemas live in `api/schemas.py`; query logic is in `api/reads.py`. Existing
 response fields and null semantics are preserved. No database migration is needed
@@ -98,7 +98,9 @@ The NLP config/model version changes so new gate behavior gets new signals while
 historical scores and snapshots remain intact. Source-quality preference applies
 when first processing a batch; already processed signals remain version-stable.
 
-## External benchmark search
+## Initial external benchmark search
+
+The subsequent [source assessment](benchmark-sources.md) identified the WBA Nature Benchmark.
 
 A bounded Parallel web search found possible alternatives, not a ready comparable
 50-pair dataset for this run:

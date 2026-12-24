@@ -1,3 +1,5 @@
+> December 24 update — VAL-02 met. See [the external benchmark](../docs/validation/benchmark-2026-12-24/README.md).
+
 > **Verification update (2026-12-18):** Checkmarks reflect implementation and offline contract verification, with accepted dashboard/RSS/schema extensions. Live GDELT, SEC and Yahoo verification and external benchmarking remain unchecked and blocked. See `docs/v1-acceptance.md` for evidence and prerequisites. The original requirement text is retained below for provenance.
 
 # Requirements: ESG Lens — Portfolio Sustainability Analyzer
@@ -170,7 +172,7 @@ category names the intel requirement it expands.
 *Expands `REQ-validation-sensitivity` — source: `handoff_to_backend.md` Phase 5; `scoring_methodology.md` §9; `research_notes.md` §4*
 
 - [x] **VAL-01**: `scripts/sensitivity.py` perturbs each weight ±25% and reports rank stability
-- [ ] **VAL-02**: Composites correlated against `external_esg_score` for ~50 tickers, with the number
+- [x] **VAL-02**: Composites correlated against `external_esg_score` for ~50 tickers, with the number
       **published in the README whatever it turns out to be**
 - [x] **VAL-03**: README limitations section filled in from `research_notes.md` §4 — disclosure bias,
       greenwashing in self-reported filings, rating lag, and the "signal aggregator, not a rating" framing
@@ -279,7 +281,7 @@ order and the numbering used in commit messages (`[P0]`..`[P5]`).
 | OBS-03 | Phase 4 | Implemented; offline verified |
 | OBS-04 | Phase 4 | Implemented; offline verified |
 | VAL-01 | Phase 5 | Implemented; offline verified |
-| VAL-02 | Phase 5 | Blocked: live access/data |
+| VAL-02 | Phase 5 | Verified in active Phase 4, 68 pairs, Spearman 0.097 |
 | VAL-03 | Phase 5 | Implemented; offline verified |
 
 **Coverage:**

@@ -1,9 +1,6 @@
 name: Verify benchmark issuers
 on:
   workflow_dispatch:
-  push:
-    branches: [phase-4/benchmark]
-    paths: [config/benchmark_extension.csv, .github/workflows/benchmark-issuers.yml]
 permissions:
   contents: read
 jobs:
