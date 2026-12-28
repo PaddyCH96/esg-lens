@@ -2,7 +2,7 @@
 
 The [external comparison](validation/benchmark-2026-12-24/README.md) satisfies
 VAL-02 with 68 genuine pairs and Spearman 0.097. Agreement with WBA Nature is
-weak. The next validation task is Phase 5, real-evidence NLP evaluation.
+weak. [December 28](validation/2026-12-28.md) adds a scoring audit and a 300-headline review. Both independent reviews are pending.
 
 See [the acceptance matrix](v1-acceptance.md) for all 54 requirements and their evidence.
 The dashboard, RSS sources and packaging are accepted additions to the original backend scope.

@@ -2,7 +2,7 @@
 
 **Approved 21 December 2026 · Active release v1.0 · Validation in progress**
 
-**Start here.** Phases 1–4 are complete under the approved [clean-runner and provider alternatives](../docs/validation/2026-12-24.md). The [coverage study](../docs/validation/coverage-2026-12-24/README.md) scored 147 of 150 issuers. [Phase 4](../docs/validation/benchmark-2026-12-24/README.md) measured weak agreement with WBA Nature (68 pairs, Spearman 0.097). Next is Phase 5, real-evidence NLP evaluation.
+**Start here.** Phases 1–4 are complete under the approved [clean-runner and provider alternatives](../docs/validation/2026-12-24.md). The [coverage study](../docs/validation/coverage-2026-12-24/README.md) scored 147 of 150 issuers. [Phase 4](../docs/validation/benchmark-2026-12-24/README.md) measured weak agreement with WBA Nature (68 pairs, Spearman 0.097). [Phase 5 review and Phase 6 sensitivity](../docs/validation/2026-12-28.md) are in progress. Independent human labels are needed for 300 headlines.
 
 This checklist tracks the approved work. The [v1 acceptance matrix](../docs/v1-acceptance.md) tracks the original 54 requirements. Keep its IDs when reporting results. The phase numbers below apply to this plan only. Earlier phase numbers, percentages and scope exclusions are archived at the end.
 
