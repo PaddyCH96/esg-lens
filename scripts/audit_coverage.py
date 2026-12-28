@@ -2,9 +2,9 @@
 import csv
 import json
 from collections import defaultdict
-from types import SimpleNamespace
 from pathlib import Path
 from statistics import median
+from types import SimpleNamespace
 
 from esg_lens.config import get_scoring_config
 from esg_lens.db.scoring import WeightedSignal

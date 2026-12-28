@@ -40,7 +40,7 @@ function paint(){
  el("bar").value=n;el("index").textContent="Headline "+(i+1)+" of "+rows.length;
  el("headline").textContent=r.text;el("source").href=r.url;
  for(const f of fields) el(f).value=state.labels[r.id]?.[f]||"";
- el("who").value=state.reviewer;el("who").disabled=n>0;
+ el("who").value=state.reviewer||el("who").value;el("who").disabled=n>0;
 }
 function resume(){i=Math.max(0,rows.findIndex(r=>!state.labels[r.id]));paint()}
 function move(step){i=(i+rows.length+step)%rows.length;paint()}
