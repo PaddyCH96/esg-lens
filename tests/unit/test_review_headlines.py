@@ -15,7 +15,7 @@ def test_review_inventory():
 def test_disputes_and_grouping():
     rows = sample()[:2]
     a = {"reviewer": "A", "labels": {
-        r["id"]: dict(topic="E", tone="neutral", group="same event") for r in rows}}
+        r["id"]: {"topic": "E", "tone": "neutral", "group": "same event"} for r in rows}}
     with pytest.raises(ValueError):
         reconcile(rows, a, a, {})
     b = deepcopy(a)

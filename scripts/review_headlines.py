@@ -61,11 +61,11 @@ def metrics(truth, pred, labels):
         tp = matrix[a][a]
         support = sum(matrix[a].values())
         called = sum(row[a] for row in matrix.values())
-        report[a] = dict(support=support, precision=tp / max(1, called),
-                         recall=tp / max(1, support), f1=2*tp / max(1, support+called))
-    return dict(n=len(truth), confusion=matrix, classes=report,
-                accuracy=sum(matrix[a][a] for a in labels) / len(truth),
-                macro_f1=mean(row["f1"] for row in report.values()))
+        report[a] = {"support": support, "precision": tp / max(1, called),
+                         "recall": tp / max(1, support), "f1": 2*tp / max(1, support+called)}
+    return {"n": len(truth), "confusion": matrix, "classes": report,
+                "accuracy": sum(matrix[a][a] for a in labels) / len(truth),
+                "macro_f1": mean(row["f1"] for row in report.values())}
 
 
 def predict(texts):
@@ -107,11 +107,11 @@ def main():
                 if guess != truth[-1]:
                     ids.append(i)
                 bins[min(9, int(prob*10))].append(int(guess == truth[-1]) - prob)
-        report[field] = dict(model=metrics(truth, pred, labels),
-                             majority=metrics(truth, [majority]*len(truth), labels),
-                             ece=sum(abs(sum(b)) for b in bins) / len(truth),
-                             excluded_held=sum(g["held"] for g in gold.values()) - len(truth),
-                             error_ids=ids)
+        report[field] = {"model": metrics(truth, pred, labels),
+                             "majority": metrics(truth, [majority]*len(truth), labels),
+                             "ece": sum(abs(sum(b)) for b in bins) / len(truth),
+                             "excluded_held": sum(g["held"] for g in gold.values()) - len(truth),
+                             "error_ids": ids}
     print(json.dumps(report, indent=2))
 
 
